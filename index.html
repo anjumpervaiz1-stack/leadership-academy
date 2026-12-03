@@ -636,13 +636,18 @@ label.btn{cursor:pointer}
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
 .sitefoot{border-top:1px solid var(--line);margin-top:40px;padding:18px 0 28px}
 .sitefoot .wrap{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between;font-size:.9rem}
+.sitefoot .visits{flex-basis:100%;text-align:center;font-size:.85rem}
+.sitefoot .visits b{font-weight:600;color:var(--ink,inherit)}
+html[lang=ar] .sitefoot .vc-en,html:not([lang=ar]) .sitefoot .vc-ar{display:none}
 .wlsback{color:var(--sea);font-weight:600;text-decoration:none}.wlsback:hover{text-decoration:underline}
 [dir=rtl] .wlsback .arr{display:inline-block;transform:scaleX(-1)}
 </style>
 
 <div class="topbar" id="topbar"></div>
 <div class="wrap"><main id="app" tabindex="-1"></main></div>
-<footer class="sitefoot"><div class="wrap"><a class="wlsback" href="https://worldls.com.au/"><span aria-hidden="true" class="arr">←</span> Back to World Learning Services</a><span class="muted">worldls.com.au · Leadership Academy</span></div></footer>
+<footer class="sitefoot"><div class="wrap"><a class="wlsback" href="https://worldls.com.au/"><span aria-hidden="true" class="arr">←</span> Back to World Learning Services</a><span class="muted">worldls.com.au · Leadership Academy</span><span class="visits muted" id="visits" hidden><span class="vc-en">Visitors since 22 October 2026: </span><span class="vc-ar" lang="ar">عدد الزوار منذ 22 أكتوبر 2026: </span><b class="tnum" dir="ltr" id="vcn"></b></span></div></footer>
+<script>/* Visitor count from GoatCounter, shown from a starting number of 250 */
+(function(){var BASE=250;try{fetch("https://anjum.goatcounter.com/counter/TOTAL.json").then(function(r){return r.ok?r.json():null}).then(function(d){if(!d)return;var n=parseInt(String(d.count).replace(/[^0-9]/g,""),10);if(isNaN(n))return;document.getElementById("vcn").textContent=(n+BASE).toLocaleString("en");document.getElementById("visits").hidden=false}).catch(function(){})}catch(e){}})();</script>
 <canvas id="confetti" hidden></canvas>
 <div id="layer"></div>
 
