@@ -2198,7 +2198,7 @@ const offName = (code) => { const o = offStd(code); return T(o.en, o.ar); };
 NARR.saIntro = OX.saIntro_en;
 let SA_TIPS = OX.tips_en;
 const saStd = (code) => P.osa[code] || (P.osa[code] = { answers: {}, done: false });
-const saUnlocked = (code) => testPassed(code);
+const saUnlocked = (code) => testPassed(code) || !!P.saFree;   // saFree: opened from the Moodle course, which sets its own order
 function saScore(code) {
   const st = P.osa[code], its = offStd(code).items, cnt = { A: 0, S: 0, N: 0, X: 0 }; let sum = 0, n = 0;
   its.forEach((i) => { const a = st && st.answers[i.code]; if (a && a.v in OSV) { sum += OSV[a.v]; n++; cnt[a.v]++; } });
@@ -3445,14 +3445,17 @@ function audioInventory() {
 if (location.protocol === "file:" || location.hostname === "localhost") window.__qa = { get V() { return V; }, get P() { return P; }, get AP() { return AP; }, audioInventory };
 V = { screen: P.started ? "map" : "home" };
 render(); translateTree(document.body);
-/* deep link from the Moodle courses: ?area=1.3 (optional &step=0|1|2)  or  ?sa=S1
+/* deep link from the Moodle courses: ?area=1.3 (optional &step=0|1|2), ?sa=S1, or ?sa=all (the whole self-assessment)
    v2: the target is kept across the first-visit name screen, and a linked area opens even if the journey map has it locked
    (the Moodle course already sets the order). */
 function applyDeepLink(t) {
   try {
     if (!t) return;
     if (t.a && areaBy(t.a)) go({ screen: "area", code: t.a, step: t.stp || 0 });
-    else if (t.s && STDS.some((x) => x.code === t.s)) saStart(t.s);
+    else if (t.s && (t.s === "all" || STDS.some((x) => x.code === t.s))) {
+      P.saFree = true; try { save(); } catch (e) {}
+      saStart(t.s === "all" ? null : t.s);
+    }
   } catch (e) {}
 }
 function applyPendingDeepLink() {
