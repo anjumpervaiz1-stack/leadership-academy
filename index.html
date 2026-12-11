@@ -2242,7 +2242,7 @@ function saProgressBar(compact) {
   return `<div class="sx-prog" role="img" aria-label="${T(`Self-assessment progress: ${t.n} of ${t.tot} statements answered, ${t.done} of 5 standards complete`, `تقدم التقييم الذاتي: أُجيب عن ${t.n} من ${t.tot} بندًا، واكتمل ${t.done} من 5 معايير`)}">
     <div class="spread small"><b>${T("Your progress", "تقدمك")}</b><span class="muted tnum">${T(`${t.n} of ${t.tot} statements · ${t.done} of 5 standards complete`, `${t.n} من ${t.tot} بندًا · اكتمل ${t.done} من 5 معايير`)}</span></div>
     <div class="sx-segs">${segs}</div>
-    ${compact ? "" : `<p class="xs muted">${T("Each standard opens when you finish learning it (pass its challenge).", "يُفتح كل معيار عندما تُنهي تعلّمه (تجتاز تحديه).")}</p>`}</div>`;
+    ${compact || P.saFree ? "" : `<p class="xs muted">${T("Each standard opens when you finish learning it (pass its challenge).", "يُفتح كل معيار عندما تُنهي تعلّمه (تجتاز تحديه).")}</p>`}</div>`;
 }
 function sxExRows(e) { return `<div class="sx-exs">${["A", "S", "N"].map((v) => `<div class="sx-exrow sx-${v}"><b>${sxLabel(v)}</b><span>${esc(e[v])}</span></div>`).join("")}</div>`; }
 function sxSpeech(it, e) { return [itemText(it), e.P, sxLabel("A"), e.A, sxLabel("S"), e.S, sxLabel("N"), e.N, T("Evidence check.", "تحقق من الدليل."), e.E].join("\n"); }
@@ -2317,7 +2317,7 @@ function sxList() {
   <div class="card stack">
     <span class="eyebrow">${T("Stage 2 · Self-assessment", "المرحلة 2 · التقييم الذاتي")}</span>
     <h1>${T("Choose a standard", "اختر معيارًا")}</h1>
-    <p class="sx-lead">${T(`Each standard opens when you finish learning it. For each statement, open "What does this look like?" before you answer.`, "يُفتح كل معيار عندما تُنهي تعلّمه. ولكل بند، افتح «كيف يبدو هذا؟» قبل أن تجيب.")}</p>
+    <p class="sx-lead">${P.saFree ? T(`For each statement, open "What does this look like?" before you answer.`, "لكل بند، افتح «كيف يبدو هذا؟» قبل أن تجيب.") : T(`Each standard opens when you finish learning it. For each statement, open "What does this look like?" before you answer.`, "يُفتح كل معيار عندما تُنهي تعلّمه. ولكل بند، افتح «كيف يبدو هذا؟» قبل أن تجيب.")}</p>
     <div class="row">${OSCALE.map((o) => `<span class="chip xs ans ans-${o.code}">${sxLabel(o.code)} = ${o.v}</span>`).join("")}</div>
     ${saProgressBar(true)}
     <div class="row"><button class="linkbtn" data-act="sahome">${T("About the self-assessment", "عن التقييم الذاتي")}</button></div>
