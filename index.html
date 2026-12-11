@@ -3445,6 +3445,23 @@ function audioInventory() {
 if (location.protocol === "file:" || location.hostname === "localhost") window.__qa = { get V() { return V; }, get P() { return P; }, get AP() { return AP; }, audioInventory };
 V = { screen: P.started ? "map" : "home" };
 render(); translateTree(document.body);
+/* deep link from the Moodle courses: ?area=1.3 (optional &step=0|1|2)  or  ?sa=S1 */
+(function () {
+  try {
+    const q = new URLSearchParams(location.search), a = q.get("area"), s = q.get("sa");
+    const stp = Math.max(0, Math.min(2, parseInt(q.get("step"), 10) || 0));
+    if (!a && !s) return;
+    history.replaceState(null, "", location.pathname + location.hash);   // keep the address clean
+    if (!P.started) return;                                              // first visit: the person enters their name first, then uses the map
+    if (a && areaBy(a)) {
+      if (areaUnlocked(a) || areaDone(a)) go({ screen: "area", code: a, step: stp });
+      else toast(T("Finish the earlier areas first. Your journey map shows where to continue.",
+                   "أكمل المجالات السابقة أولًا. تُظهر لك خريطة رحلتك أين تتابع."));
+    } else if (s && STDS.some((x) => x.code === s)) {
+      saStart(s);   // opens the standard's self-assessment if it is unlocked, otherwise the self-assessment list
+    }
+  } catch (e) {}
+})();
 initCloud();
 syncInit();
 })();
