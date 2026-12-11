@@ -2963,7 +2963,7 @@ function render() {
     const cf = $("#certform"); if (cf) cf.addEventListener("submit", (e) => { e.preventDefault(); const n = $("#cname").value.trim().replace(/\s+/g, " ").slice(0, 80); if (!n) return; P.name = n; P.school = $("#cschool").value.trim().replace(/\s+/g, " ").slice(0, 90); P.certOk = true; V.editCert = false; save(); render(); });
     if ($("#certimg")) paintCert();
   }
-  const f = $("#nameform"); if (f) f.addEventListener("submit", (e) => { e.preventDefault(); P.name = $("#nm").value.trim().slice(0, 80); P.started = true; save(); go({ screen: "map" }); });
+  const f = $("#nameform"); if (f) f.addEventListener("submit", (e) => { e.preventDefault(); P.name = $("#nm").value.trim().slice(0, 80); P.started = true; save(); go({ screen: "map" }); applyPendingDeepLink(); });
 }
 function goNext() {
   const n = nextStep();
@@ -3445,21 +3445,30 @@ function audioInventory() {
 if (location.protocol === "file:" || location.hostname === "localhost") window.__qa = { get V() { return V; }, get P() { return P; }, get AP() { return AP; }, audioInventory };
 V = { screen: P.started ? "map" : "home" };
 render(); translateTree(document.body);
-/* deep link from the Moodle courses: ?area=1.3 (optional &step=0|1|2)  or  ?sa=S1 */
+/* deep link from the Moodle courses: ?area=1.3 (optional &step=0|1|2)  or  ?sa=S1
+   v2: the target is kept across the first-visit name screen, and a linked area opens even if the journey map has it locked
+   (the Moodle course already sets the order). */
+function applyDeepLink(t) {
+  try {
+    if (!t) return;
+    if (t.a && areaBy(t.a)) go({ screen: "area", code: t.a, step: t.stp || 0 });
+    else if (t.s && STDS.some((x) => x.code === t.s)) saStart(t.s);
+  } catch (e) {}
+}
+function applyPendingDeepLink() {
+  try {
+    const raw = sessionStorage.getItem("wls_deeplink"); if (!raw) return;
+    sessionStorage.removeItem("wls_deeplink"); applyDeepLink(JSON.parse(raw));
+  } catch (e) {}
+}
 (function () {
   try {
     const q = new URLSearchParams(location.search), a = q.get("area"), s = q.get("sa");
     const stp = Math.max(0, Math.min(2, parseInt(q.get("step"), 10) || 0));
     if (!a && !s) return;
     history.replaceState(null, "", location.pathname + location.hash);   // keep the address clean
-    if (!P.started) return;                                              // first visit: the person enters their name first, then uses the map
-    if (a && areaBy(a)) {
-      if (areaUnlocked(a) || areaDone(a)) go({ screen: "area", code: a, step: stp });
-      else toast(T("Finish the earlier areas first. Your journey map shows where to continue.",
-                   "أكمل المجالات السابقة أولًا. تُظهر لك خريطة رحلتك أين تتابع."));
-    } else if (s && STDS.some((x) => x.code === s)) {
-      saStart(s);   // opens the standard's self-assessment if it is unlocked, otherwise the self-assessment list
-    }
+    if (!P.started) { try { sessionStorage.setItem("wls_deeplink", JSON.stringify({ a, s, stp })); } catch (e) {} return; }  // first visit: remember the target; it opens after the name screen
+    applyDeepLink({ a, s, stp });
   } catch (e) {}
 })();
 initCloud();
