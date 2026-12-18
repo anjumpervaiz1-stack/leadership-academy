@@ -56,9 +56,24 @@ a{color:inherit}
 .btn.dark{background:var(--ink);color:#fff}
 .btn.ghost{border-color:var(--ink);color:var(--ink)}
 .btn:hover{filter:brightness(.95)}
-.facts{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
-.fact{border:1px solid #3A352B;border-radius:16px;padding:20px 22px}
-.fact b{display:block;font:400 3.2rem/1 var(--serif);color:#fff}
+.btn.big{min-height:66px;padding:10px 26px 10px 22px;text-align:left}
+.btn.big span{display:flex;flex-direction:column;line-height:1.25}
+.btn.big small{font:500 11px/1.3 var(--mono);letter-spacing:.12em;text-transform:uppercase;opacity:.75;margin-bottom:3px}
+.btn.big b{font:600 1.08rem/1.25 var(--sans)}
+.panels{display:grid;gap:16px}
+.panel{display:block;text-decoration:none;color:inherit;border-radius:18px;padding:18px 20px 20px;border:1.5px solid}
+.panel.p1{border-color:var(--lime);background:rgba(220,255,0,.06)}
+.panel.p2{border-color:#F7EBDE;background:rgba(247,235,222,.06)}
+.panel:hover{background:rgba(255,255,255,.08)}
+.panel .ph{display:flex;align-items:center;gap:10px;justify-content:space-between;margin-bottom:12px}
+.panel .ph b{font:600 1.05rem var(--sans);color:#fff}
+.panel .tag{font:500 11px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;padding:6px 9px;border-radius:99px}
+.p1 .tag{background:var(--lime);color:var(--ink)}
+.p2 .tag{background:#F7EBDE;color:var(--ink)}
+.panel .go{font-size:.9rem;color:#CFC2B2;white-space:nowrap}
+.facts{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.fact{border:1px solid #3A352B;border-radius:12px;padding:14px 16px;background:rgba(0,0,0,.18)}
+.fact b{display:block;font:400 2.8rem/1 var(--serif);color:#fff}
 .fact span{color:#CFC2B2;font-size:.95rem}
 @media (max-width:900px){.hero .wrap{grid-template-columns:1fr;gap:34px;padding-top:44px;padding-bottom:48px}}
 /* sections */
@@ -111,43 +126,47 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-bet
   <h1 id="ht">Leadership Academy</h1>
   <p>Kuwait’s Ministry of Education has set out what strong school leadership looks like in its School Leadership Standards. The Leadership Academy helps principals and their leadership teams learn those standards, see them in real Kuwaiti schools, and put them into practice in their own school, with a Master Mentor at their side.</p>
   <div class="acts">
-   <a class="btn lime" href="app/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>Open the Standards App</a>
-   <a class="btn cream" href="courses/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>Open From Standards to Practice</a>
+   <a class="btn big lime" href="app/"><span><small>1 · Leadership Standards App</small><b>Learn the Leadership Standards</b></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a>
+   <a class="btn big cream" href="courses/"><span><small>2 · From Standards to Practice courses</small><b>Put the Standards into Practice</b></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a>
   </div>
  </div>
- <div class="facts" aria-label="The programme in numbers">
-  <div class="fact"><b>5</b><span>School Leadership Standards</span></div>
-  <div class="fact"><b>4</b><span>levels: Novice, Developing, Proficient, Expert</span></div>
-  <div class="fact"><b>7</b><span>courses, from Foundations to Stay current</span></div>
-  <div class="fact"><b>39</b><span>short modules, each applied in your own school</span></div>
+ <div class="panels">
+  <a class="panel p1" href="app/" aria-label="Leadership Standards App: 5 School Leadership Standards, each at 4 levels. Open the app.">
+   <div class="ph"><span class="tag">App 1</span><b style="flex:1">Leadership Standards App</b><span class="go" aria-hidden="true">Learn ›</span></div>
+   <div class="facts" aria-hidden="true"><div class="fact"><b>5</b><span>School Leadership Standards</span></div><div class="fact"><b>4</b><span>levels: Novice, Developing, Proficient, Expert</span></div></div>
+  </a>
+  <a class="panel p2" href="courses/" aria-label="From Standards to Practice courses: 7 courses and 39 short modules. Open the courses.">
+   <div class="ph"><span class="tag">App 2</span><b style="flex:1">From Standards to Practice</b><span class="go" aria-hidden="true">Practise ›</span></div>
+   <div class="facts" aria-hidden="true"><div class="fact"><b>7</b><span>courses, from Foundations to Stay current</span></div><div class="fact"><b>39</b><span>short modules, each applied in your own school</span></div></div>
+  </a>
  </div>
 </div></section>
 
 <section class="s" id="apps" aria-labelledby="at"><div class="wrap">
  <div class="label">One programme, two apps</div>
  <h2 id="at">Know the standards. Then lead with them.</h2>
- <p class="lead">Start with the Standards App to learn what each standard looks like at every level. Then work through From Standards to Practice to build the skills, one module at a time, and apply them in your school.</p>
+ <p class="lead">Start with the Leadership Standards App to learn what each standard looks like at every level. Then work through From Standards to Practice to build the skills, one module at a time, and apply them in your school.</p>
  <div class="apps">
   <article class="app" aria-labelledby="a1">
-   <div class="pic" style="background-image:url('app/video/app_overview_poster.jpg')" role="img" aria-label="The Leadership Academy Standards App"></div>
+   <div class="pic" style="background-image:url('app/video/app_overview_poster.jpg')" role="img" aria-label="The Leadership Standards App"></div>
    <div class="body">
     <div class="label">App 1 · Learn the standards</div>
-    <h3 id="a1">The Standards App</h3>
+    <h3 id="a1">Leadership Standards App</h3>
     <p>Learn the five leadership standards one step at a time, through real stories from Kuwaiti schools. Practise spotting each level until it becomes second nature, then prove it in a short challenge.</p>
     <ul><li>The Level Finder: how to read any rubric</li><li>Practice for every area of every standard, with instant feedback</li><li>A self-assessment and your own leadership profile</li><li>In English and Arabic, with narration</li></ul>
     <div class="meta"><span class="chip">English · العربية</span><span class="chip">Phone and laptop</span></div>
-    <a class="btn dark" href="app/">Open the Standards App <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a>
+    <a class="btn dark" href="app/">Learn the Leadership Standards <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a>
    </div>
   </article>
   <article class="app" aria-labelledby="a2">
    <div class="pic" style="background-image:url('courses/media/From_Standards_to_Practice.jpg')" role="img" aria-label="From Standards to Practice"></div>
    <div class="body">
-    <div class="label">App 2 · Put them into practice</div>
+    <div class="label">App 2 · Put the standards into practice</div>
     <h3 id="a2">From Standards to Practice</h3>
     <p>All the courses of the School Leadership Programme in one place. Each module has short video lessons, quick checks, a form to fill in and print, and a task in your own school that your Master Mentor signs off.</p>
     <ul><li>Foundations, Standards 1 to 5, and Stay current</li><li>Video and text for every lesson, with progress on every module</li><li>Printable forms, filled in or blank</li><li>Works without internet once downloaded</li></ul>
     <div class="meta"><span class="chip">7 courses · 39 modules</span><span class="chip">Phone and laptop</span></div>
-    <a class="btn dark" href="courses/">Open From Standards to Practice <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a>
+    <a class="btn dark" href="courses/">Put the Standards into Practice <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a>
    </div>
   </article>
  </div>
@@ -157,7 +176,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-bet
  <div class="label">How the programme works</div>
  <h2 id="hw">From knowing to doing</h2>
  <ol class="steps">
-  <li><b>Learn the standards</b><span>Use the Standards App to see what each standard looks like at Novice, Developing, Proficient and Expert level.</span></li>
+  <li><b>Learn the standards</b><span>Use the Leadership Standards App to see what each standard looks like at Novice, Developing, Proficient and Expert level.</span></li>
   <li><b>Find your starting point</b><span>Complete the Ministry’s self-assessment and choose your pathway with your Master Mentor.</span></li>
   <li><b>Build the practice</b><span>Work through the modules in From Standards to Practice: short lessons, practice and a final check.</span></li>
   <li><b>Apply it in your school</b><span>Carry out each school task with your team. Your Master Mentor gives feedback and signs it off, and you earn a badge for each course.</span></li>
@@ -179,8 +198,8 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-bet
 <div class="band"><div class="wrap">
  <h2>Choose where to start</h2>
  <div class="acts">
-  <a class="btn dark" href="app/">Open the Standards App</a>
-  <a class="btn ghost" href="courses/">Open From Standards to Practice</a>
+  <a class="btn big dark" href="app/"><span><small>1 · Leadership Standards App</small><b>Learn the Leadership Standards</b></span></a>
+  <a class="btn big ghost" href="courses/"><span><small>2 · From Standards to Practice courses</small><b>Put the Standards into Practice</b></span></a>
  </div>
 </div></div>
 </main>
