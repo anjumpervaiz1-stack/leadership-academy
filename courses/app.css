@@ -252,3 +252,14 @@ dialog::backdrop{background:rgba(11,10,6,.55)}
 .offrow{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
 [hidden]{display:none!important}
 @media print{.offcard{display:none}}
+
+.form .hint{display:block;font-weight:400;font-size:.92rem;color:var(--mute);margin-top:3px}
+.depnote{margin:4px 0 8px;padding:10px 14px;border-radius:10px;background:var(--bg3);border:1px dashed var(--line);color:var(--ink2);font-size:.95rem}
+
+.qtop{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;margin-bottom:16px}
+@media (max-width:520px){.qtop{grid-template-columns:1fr auto}.qtop .bar{grid-column:1/-1;grid-row:2}}
+
+.vtx{margin-top:16px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg2)}
+.vtx summary{cursor:pointer;padding:14px 18px;font-weight:600;list-style-position:inside}
+.vtx .prose{padding:0 18px 8px}
+@media print{.vtx .prose{display:block}}

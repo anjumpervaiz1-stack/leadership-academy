@@ -171,7 +171,7 @@ function renderStep(mid,i,st,el){
  const T=st.t;
  if(T==='video'){
   el.innerHTML=`<div class="vidwrap" style="max-width:960px"><video controls preload="metadata" playsinline ${st.poster?`poster="${st.poster}"`:''}>${SRC(st.src)}${st.vtt?`<track kind="captions" srclang="en" label="English" src="${st.vtt}" default>`:''}</video></div>
-  <p class="notice" style="max-width:960px;margin-top:16px">${st.note?esc(st.note):'The text of this video is in the next step, so you can read it at your own pace.'}</p>
+  <p class="notice" style="max-width:960px;margin-top:16px">${st.note?esc(st.note):'The text of this video is in the next step, so you can read it at your own pace.'}</p>${st.tx?`<details class="vtx" style="max-width:960px"><summary>Read the video text</summary><div class="prose">${st.tx}</div></details>`:''}
   <div class="toolrow">${done(mid,i)?`<span class="status ok">${ic('check')} Watched</span>`:`<button class="btn sm ghost" id="mw">${ic('check')} Mark as watched</button>`}</div>`;
   const v=$('video',el);v.addEventListener('timeupdate',()=>{if(!done(mid,i)&&v.duration&&v.currentTime/v.duration>.9){mark(mid,i);say('Video marked as watched')}});
   $('#mw',el)&&($('#mw',el).onclick=()=>{mark(mid,i);renderStep(mid,i,st,el);say('Marked as watched')});return}
@@ -191,7 +191,9 @@ function renderStep(mid,i,st,el){
 
 function renderQuiz(mid,i,st,el){
  const key=mid+':'+i;const D=S.data[key]=S.data[key]||{a:{}};const final=st.t==='check',pass=st.pass||0.8;
- const qs=st.qs;
+ /* A Check built on question pools draws one question from each pool for every attempt, as Moodle does */
+ if(st.pools&&!(D.pick&&D.pick.length===st.pools.length)){D.pick=st.pools.map(p=>Math.floor(Math.random()*p.length));save()}
+ const qs=st.pools?st.pools.map((p,k)=>p[D.pick[k]]||p[0]):st.qs;
  el.innerHTML=`<div class="prose" style="margin-bottom:18px">${cleanHTML(st.intro||'')}</div>
  <form id="qf" class="noprint-not">${qs.map((q,k)=>`<fieldset class="q" id="q${k}"><legend>${k+1}. ${esc(q.q)}</legend><div class="opts">${q.o.map((o,j)=>`<label class="opt" id="o${k}_${j}"><input type="radio" name="q${k}" value="${j}" ${D.a[k]==j?'checked':''} ${!final&&D.a[k]==q.c?'disabled':''}><span>${esc(o)}</span></label>`).join('')}</div><div class="fbx" id="fb${k}" aria-live="polite"></div></fieldset>`).join('')}
  ${final?`<div class="toolrow"><button class="btn lime" type="submit">${ic('check')} Submit my answers</button><button class="btn ghost" type="button" id="retry">Try again</button></div><div id="res"></div>`:''}</form>`;
@@ -200,12 +202,27 @@ function renderQuiz(mid,i,st,el){
  const finish=()=>{const n=qs.length,got=qs.filter((q,k)=>D.a[k]!=null).length;if(got===n){if(st.after&&!$('#qafter',el))$('#qf',el).insertAdjacentHTML('beforeend',`<div class="prose" id="qafter" style="margin-top:18px">${cleanHTML(st.after)}</div>`);if(!done(mid,i)){mark(mid,i);say('All questions answered. Step complete.')}}};
  if(!final){finish();qs.forEach((q,k)=>{show(k);$$(`input[name=q${k}]`,el).forEach(r=>r.onchange=()=>{D.a[k]=+r.value;save();if(D.a[k]==q.c)$$(`input[name=q${k}]`,el).forEach(x=>x.disabled=true);show(k);finish()})})}
  else{
-  const res=()=>{if(D.sub==null)return;const n=qs.length,sc=qs.filter((q,k)=>D.a[k]==q.c).length,ok=sc/n>=pass;
-   $('#res',el).innerHTML=`<div class="score" role="status"><b>${sc} / ${n}</b><span>${ok?'Passed. Well done.':`You need ${Math.ceil(pass*n)} to pass. Look at the feedback, then try again.`}</span></div>`;qs.forEach((q,k)=>show(k));
-   if(ok&&!done(mid,i))mark(mid,i,{score:sc+'/'+n});};
-  $$('input[type=radio]',el).forEach(r=>r.onchange=()=>{D.a[+r.name.slice(1)]=+r.value;save()});
-  $('#qf',el).onsubmit=e=>{e.preventDefault();const miss=qs.findIndex((q,k)=>D.a[k]==null);if(miss>=0){say('Please answer question '+(miss+1));$('#q'+miss,el).scrollIntoView({block:'center'});return}D.sub=Date.now();save();res();$('#res',el).scrollIntoView({block:'center'})};
-  $('#retry',el).onclick=()=>{D.a={};D.sub=null;save();renderQuiz(mid,i,st,el)};res();
+  /* The Check: one question at a time, two attempts, review with feedback at the end (as the module videos describe). */
+  D.att=D.att||0;D.cur=D.cur||0;const N=qs.length,need=Math.ceil(pass*N);
+  const fs=$$('fieldset.q',el);
+  const page=()=>{const rev=D.sub!=null;fs.forEach((f,k)=>{f.hidden=!rev&&k!==D.cur});$('#qnav',el).hidden=rev;
+   if(!rev){$('#qpos',el).textContent=`Question ${D.cur+1} of ${N}`;$('#qprev',el).disabled=D.cur===0;const last=D.cur===N-1;$('#qnext',el).hidden=last;$('#qsub',el).hidden=!last;
+    $('#qbar i',el).style.width=P(qs.filter((q,k)=>D.a[k]!=null).length/N)}};
+  $('#qf .toolrow',el).remove();
+  $('#qf',el).insertAdjacentHTML('afterbegin',`<div class="qtop" id="qnav"><span class="label" id="qpos"></span><div class="bar" id="qbar" aria-hidden="true"><i style="width:0"></i></div><span class="label">Attempt ${Math.min(D.att+1,2)} of 2</span></div>`);
+  $('#qf',el).insertAdjacentHTML('beforeend',`<div class="toolrow" id="qbtns"><button class="btn ghost" type="button" id="qprev">${ic('left')} Previous question</button><button class="btn" type="button" id="qnext">Next question ${ic('right')}</button><button class="btn lime" type="submit" id="qsub">${ic('check')} Submit my answers</button></div><div id="res"></div>`);
+  const res=()=>{if(D.sub==null){$('#qbtns',el).hidden=false;return}$('#qbtns',el).hidden=true;const sc=qs.filter((q,k)=>D.a[k]==q.c).length,ok=sc>=need;
+   const used=D.att>=2&&!ok;
+   $('#res',el).innerHTML=`<div class="score" role="status"><b>${sc} / ${N}</b><span>${ok?'Passed. Well done.':used?`You need ${need} to pass, and you have used your two attempts. Go back over the lessons and the feedback below, and talk to your Master Mentor. When you are ready, start the Check again.`:`You need ${need} to pass. Look at the feedback below, then use your second attempt.`}</span></div>
+   ${ok?'':`<div class="toolrow"><button class="btn ghost" type="button" id="retry">${used?'Start the Check again':'Use my second attempt'}</button></div>`}<h2 class="serif" style="font-size:1.6rem;margin:22px 0 6px">Review your answers</h2>`;
+   $$('input[type=radio]',el).forEach(x=>x.disabled=true);qs.forEach((q,k)=>show(k));
+   const r=$('#retry',el);if(r)r.onclick=()=>{if(used)D.att=0;D.a={};D.sub=null;D.cur=0;delete D.pick;save();renderQuiz(mid,i,st,el);focusMain()};
+   if(ok&&!done(mid,i))mark(mid,i,{score:sc+'/'+N})};
+  $$('input[type=radio]',el).forEach(r=>r.onchange=()=>{D.a[+r.name.slice(1)]=+r.value;save();page()});
+  $('#qprev',el).onclick=()=>{D.cur=Math.max(0,D.cur-1);save();page();$('#q'+D.cur+' input',el)?.focus()};
+  $('#qnext',el).onclick=()=>{if(D.a[D.cur]==null){say('Choose an answer first');return}D.cur=Math.min(N-1,D.cur+1);save();page();$('#q'+D.cur+' input',el)?.focus()};
+  $('#qf',el).onsubmit=e=>{e.preventDefault();const miss=qs.findIndex((q,k)=>D.a[k]==null);if(miss>=0){D.cur=miss;page();say('Please answer question '+(miss+1));return}D.sub=Date.now();D.att=(D.att||0)+1;save();page();res();$('#res',el).scrollIntoView({block:'start'})};
+  page();res();
  }
 }
 
@@ -227,12 +244,24 @@ function renderRating(mid,i,st,el){
   if(miss){say(miss+' question'+(miss>1?'s':'')+' still to answer');return}D.saved=Date.now();save();mark(mid,i);result();say('Saved')};result();
 }
 
-function fieldHTML(f,k,v){const id='f'+k;
- if(f.type==='textarea')return `<div class="fld"><label class="l" for="${id}">${esc(f.name)}</label><textarea id="${id}">${esc(v||'')}</textarea></div>`;
- if(f.type==='date')return `<div class="fld"><label class="l" for="${id}">${esc(f.name)}</label><input type="date" id="${id}" value="${esc(v||'')}"></div>`;
- if(f.type==='radiobutton'||f.type==='menu')return `<fieldset class="fld"><legend class="l">${esc(f.name)}</legend>${f.opts.map((o,j)=>`<label class="ch"><input type="radio" name="${id}" value="${esc(o)}" ${v===o?'checked':''}> <span>${esc(o)}</span></label>`).join('')}</fieldset>`;
- if(f.type==='checkbox')return `<fieldset class="fld"><legend class="l">${esc(f.name)}</legend>${f.opts.map(o=>`<label class="ch"><input type="checkbox" name="${id}" value="${esc(o)}" ${(v||[]).includes(o)?'checked':''}> <span>${esc(o)}</span></label>`).join('')}</fieldset>`;
- return `<div class="fld"><label class="l" for="${id}">${esc(f.name)}</label><input type="text" id="${id}" value="${esc(v||'')}"></div>`}
+function fieldHTML(f,k,v){const id='f'+k;const hint=f.hint?`<span class="hint">${esc(f.hint)}</span>`:'';
+ if(f.type==='textarea')return `<div class="fld" data-k="${k}"><label class="l" for="${id}">${esc(f.name)}${hint}</label><textarea id="${id}">${esc(v||'')}</textarea></div>`;
+ if(f.type==='date')return `<div class="fld" data-k="${k}"><label class="l" for="${id}">${esc(f.name)}${hint}</label><input type="date" id="${id}" value="${esc(v||'')}"></div>`;
+ const note=f.dep?`<p class="depnote" hidden>${esc(f.dep.empty||'')}</p>`:'';
+ if(f.type==='radiobutton'||f.type==='menu')return `<fieldset class="fld" data-k="${k}"><legend class="l">${esc(f.name)}${hint}</legend>${note}${f.opts.map((o,j)=>`<label class="ch" data-i="${j}"><input type="radio" name="${id}" value="${esc(o)}" ${v===o?'checked':''}> <span>${esc(o)}</span></label>`).join('')}</fieldset>`;
+ if(f.type==='checkbox')return `<fieldset class="fld" data-k="${k}"><legend class="l">${esc(f.name)}${hint}</legend>${note}${f.opts.map((o,j)=>`<label class="ch" data-i="${j}"><input type="checkbox" name="${id}" value="${esc(o)}" ${(v||[]).includes(o)?'checked':''}> <span>${esc(o)}</span></label>`).join('')}</fieldset>`;
+ return `<div class="fld" data-k="${k}"><label class="l" for="${id}">${esc(f.name)}${hint}</label><input type="text" id="${id}" value="${esc(v||'')}"></div>`}
+/* Rules that make one answer depend on another (as in the Moodle forms): show only the options that fit what was chosen above. */
+function formRules(el,fields){
+ const box=k=>$(`.fld[data-k="${k}"]`,el);const checked=k=>$$(`.fld[data-k="${k}"] input:checked`,el);
+ const apply=()=>{fields.forEach((f,k)=>{if(!f.dep)return;let ok;
+   if(f.dep.kind==='map'){const set=new Set();checked(f.dep.src).forEach(x=>(f.dep.map[+x.closest('label').dataset.i]||[]).forEach(r=>set.add(r)));ok=j=>set.has(j)}
+   else if(f.dep.kind==='ticked'){const vals=new Set();f.dep.src.forEach(s=>s!=null&&checked(s).forEach(x=>vals.add(x.value)));ok=j=>vals.has(f.opts[j])}
+   else if(f.dep.kind==='prefix'){const c=checked(f.dep.src)[0];const n=c?c.value.trim().charAt(0):'';ok=j=>!!n&&f.opts[j].startsWith(n+'.')}
+   let any=false;$$('label.ch',box(k)).forEach(l=>{const y=ok(+l.dataset.i);l.hidden=!y;if(y)any=true;else{const i=$('input',l);if(i.checked)i.checked=false}});
+   const nt=$('.depnote',box(k));if(nt)nt.hidden=any})};
+ fields.forEach((f,k)=>{if(!f.auto)return;$$(`.fld[data-k="${f.auto.src}"] input`,el).forEach(r=>r.addEventListener('change',()=>{const i=+r.closest('label').dataset.i;const t=f.auto.map?f.auto.map[i]:i;const tgt=$(`.fld[data-k="${k}"] label.ch[data-i="${t}"] input`,el);if(tgt){tgt.checked=true}}))});
+ $$('input',el).forEach(x=>x.addEventListener('change',apply));apply();return apply}
 function readFields(el,fields){const o={};fields.forEach((f,k)=>{const id='f'+k;if(f.type==='checkbox')o[k]=$$(`input[name=${id}]:checked`,el).map(x=>x.value);else if(f.type==='radiobutton'||f.type==='menu')o[k]=$(`input[name=${id}]:checked`,el)?.value||'';else o[k]=$('#'+id,el).value});return o}
 function renderForm(mid,i,st,el){
  const key=mid+':'+i;const D=S.data[key]=S.data[key]||{};
@@ -240,8 +269,9 @@ function renderForm(mid,i,st,el){
  <p class="notice noprint">Fill in the form here and press <b>Save</b>. Your answers stay on this device. Use <b>Print</b> to print it or save it as a PDF for your mentor. You can also print it blank and fill it in by hand.</p>
  <form class="form" id="ff" style="margin-top:20px">${st.fields.map((f,k)=>fieldHTML(f,k,D[k])).join('')}
  <div class="toolrow"><button class="btn lime" type="submit">${ic('check')} Save</button>${printBtn('Print my form')}<button class="btn sm ghost" type="button" id="blank">${ic('print')} Print a blank copy</button><span class="saved" id="sv" role="status"></span></div></form>`;wirePrint(el);
+ const reapply=formRules(el,st.fields);
  $('#ff',el).onsubmit=e=>{e.preventDefault();Object.assign(D,readFields(el,st.fields));save();const filled=Object.values(D).filter(v=>Array.isArray(v)?v.length:String(v).trim()).length;if(filled)mark(mid,i);$('#sv',el).textContent='Saved '+new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})};
- $('#blank',el).onclick=()=>{const f=$('#ff',el).cloneNode(true);$$('input[type=radio],input[type=checkbox]',f).forEach(x=>x.checked=false);$$('input[type=text],input[type=date]',f).forEach(x=>x.value='');$$('textarea',f).forEach(x=>{x.textContent='';x.style.height='9em'});const keep=$('#ff',el);keep.replaceWith(f);window.print();f.replaceWith(keep)};
+ $('#blank',el).onclick=()=>{const f=$('#ff',el).cloneNode(true);$$('label.ch',f).forEach(l=>l.hidden=false);$$('.depnote',f).forEach(n=>n.hidden=true);$$('input[type=radio],input[type=checkbox]',f).forEach(x=>x.checked=false);$$('input[type=text],input[type=date]',f).forEach(x=>x.value='');$$('textarea',f).forEach(x=>{x.textContent='';x.style.height='9em'});const keep=$('#ff',el);keep.replaceWith(f);window.print();f.replaceWith(keep)};
 }
 function renderTask(mid,i,st,el){
  const key=mid+':'+i;const D=S.data[key]=S.data[key]||{};
