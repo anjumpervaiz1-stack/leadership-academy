@@ -1,0 +1,28 @@
+{
+ "name": "Leadership Academy: Courses",
+ "short_name": "Leadership Courses",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#F7EBDE",
+ "theme_color": "#16140C",
+ "description": "From Standards to Practice: courses for Kuwait’s school leaders.",
+ "icons": [
+  {
+   "src": "img/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "img/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "img/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

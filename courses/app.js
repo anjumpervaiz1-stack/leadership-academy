@@ -106,6 +106,7 @@ function home(){
   <p>Seven courses and thirty-nine modules built on Kuwait’s School Leadership Standards. Learn, reflect, apply it in your own school, and keep growing.</p>
   <div class="acts">${lp?`<a class="btn lime" href="#/m/${lp.m.id}/${lp.i}">${ic('play')} Continue: ${esc(lp.m.id)}</a>`:`<a class="btn lime" href="#/m/${CAT.courses[0].modules[0].id}/0">${ic('play')} Start here</a>`}<button class="btn cream" id="introbtn">${ic('video')} Watch the introduction</button></div>
  </div><div>${introVideo()}</div></div></section>
+ <section class="card offcard" aria-label="Use without internet" id="offhome"></section>
  <section class="summary" aria-label="Your progress">
   <div class="card sumcard"><div class="label">Your progress</div><h2>${t.md} of ${t.mods} modules completed</h2>
    <div class="bigbar" role="progressbar" aria-label="All courses" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(t.pct*100)}"><i style="width:${P(t.pct)}"></i></div><div style="font-size:.95rem;color:var(--ink2)">${P(t.pct)} of all the steps in the programme</div>
@@ -116,6 +117,7 @@ function home(){
   <div class="cp"><div class="bar" aria-hidden="true"><i style="width:${P(coursePct(c))}"></i></div><span>${P(coursePct(c))} · ${c.modules.length} module${c.modules.length>1?'s':''}</span></div></div>
   <div class="grid">${c.modules.map(m=>modCard(c,m)).join('')}</div></section>`).join('')}
  <footer class="foot"><span>World Learning Services · in Kuwait with Averroes</span><span>Built on the Ministry of Education’s School Leadership Standards (2024), the Guidebook for Public Schools and the Job Description Cards</span></footer>`;
+ offlinePanel($('#offhome'),true);
  $('#introbtn').onclick=()=>{const v=$('.hero video');v.scrollIntoView({behavior:'smooth',block:'center'});v.focus();v.play().catch(()=>{})};
  $('.hero video').addEventListener('ended',()=>mark('START',0));
  refreshProgress();focusMain();
@@ -257,6 +259,37 @@ function renderReflect(mid,i,st,el){
  $('#xf',el).onsubmit=e=>{e.preventDefault();D.r=$('#xr',el).value;save();if(D.r.trim())mark(mid,i);$('#xs',el).textContent='Saved'};
 }
 
+
+/* ---------- offline use ---------- */
+const WEB=location.protocol==='https:'||location.protocol==='http:';
+let instEvt=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEvt=e;$$('[data-install]').forEach(b=>b.hidden=false)});
+if(WEB&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+const OFF={busy:false,done:0,total:0,bytes:0,all:0};
+async function mediaList(){return loadData('data/media.json',()=>window.WLS_MEDIA)}
+async function offlineStatus(){if(!WEB||!('caches' in window))return {web:false};const L=await mediaList();const c=await caches.open('wls-media-v1');const keys=new Set((await c.keys()).map(r=>new URL(r.url).pathname));
+ const base=new URL('.',location.href).pathname;let have=0,hb=0,all=0;for(const m of L){all+=m.b;if(keys.has(base+m.u)){have++;hb+=m.b}}return {web:true,have,n:L.length,hb,all}}
+const MB=b=>Math.round(b/1048576)+' MB';
+async function downloadOffline(onp){if(OFF.busy)return;OFF.busy=true;try{
+ if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+ const L=await mediaList();const c=await caches.open('wls-media-v1');const base=new URL('.',location.href).pathname;const keys=new Set((await c.keys()).map(r=>new URL(r.url).pathname));
+ const todo=L.filter(m=>!keys.has(base+m.u));OFF.total=L.length;OFF.done=L.length-todo.length;OFF.all=L.reduce((a,m)=>a+m.b,0);OFF.bytes=L.filter(m=>keys.has(base+m.u)).reduce((a,m)=>a+m.b,0);onp&&onp();
+ let i=0,fail=0;await Promise.all([0,1,2].map(async()=>{while(i<todo.length){const m=todo[i++];try{const r=await fetch(m.u,{cache:'no-store'});if(!r.ok)throw 0;await c.put(m.u,r);OFF.done++;OFF.bytes+=m.b}catch(e){fail++}onp&&onp()}}));
+ return fail}finally{OFF.busy=false}}
+async function removeOffline(){await caches.delete('wls-media-v1')}
+function offlinePanel(el,compact){
+ const draw=async()=>{if(!WEB){el.innerHTML=`<p style="margin:0;color:var(--ink2)">You are using the copy saved in a folder. To use it on a phone without internet, open <b>academy.worldls.com.au/courses</b> on the phone and download it from there.</p>`;return}
+  const st=await offlineStatus();const ready=st.have===st.n;
+  if(compact&&ready){el.closest('.offcard')?.remove();return}
+  el.innerHTML=`<div class="offrow"><div style="flex:1;min-width:220px"><b>${ready?'Ready to use without internet':OFF.busy?'Saving on this device…':'Use it without internet'}</b>
+   <div style="color:var(--ink2);font-size:.95rem;margin-top:4px">${ready?`All ${st.n} videos and files are saved on this device (${MB(st.all)}).`:OFF.busy?`${OFF.done} of ${OFF.total} files · ${MB(OFF.bytes)} of ${MB(OFF.all)}. Keep this page open.`:`Save all the videos on this device (${MB(st.all)}), so the App works with no connection. ${st.have?`${st.have} of ${st.n} files are already saved.`:'Use Wi-Fi.'}`}</div>
+   ${OFF.busy||(!ready&&st.have)?`<div class="bar" style="margin-top:10px" role="progressbar" aria-label="Saving for offline use" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round((OFF.busy?OFF.bytes/OFF.all:st.hb/st.all)*100)}"><i style="width:${P(OFF.busy?OFF.bytes/OFF.all:st.hb/st.all)}"></i></div>`:''}</div>
+   <div class="toolrow" style="margin:0">${!ready&&!OFF.busy?`<button class="btn sm lime" data-dl>${st.have?'Finish downloading':'Download for offline use'}</button>`:''}<button class="btn sm ghost" data-install ${instEvt?'':'hidden'}>Install the App</button>${ready&&!compact?'<button class="btn sm ghost" data-rm>Remove saved videos</button>':''}</div></div>`;
+  $$('[data-install]',el).forEach(b=>b.onclick=async()=>{if(!instEvt)return;instEvt.prompt();await instEvt.userChoice;instEvt=null;b.hidden=true});
+  const d=$('[data-dl]',el);if(d)d.onclick=async()=>{say('Saving the videos on this device');const f=await downloadOffline(()=>{if(!el.isConnected)return;clearTimeout(el._t);el._t=setTimeout(draw,150)});draw();say(f?`${f} files could not be saved. Press Finish downloading to try again.`:'Ready to use without internet')};
+  const r=$('[data-rm]',el);if(r)r.onclick=async()=>{if(confirm('Remove the saved videos from this device? You can download them again later.')){await removeOffline();draw()}}};
+ draw();
+}
+
 /* ---------- dialogs ---------- */
 function openDlg(html){const d=$('#dlg');d.innerHTML=html;d.showModal();$$('[data-close]',d).forEach(b=>b.onclick=()=>d.close());return d}
 $('#setbtn').onclick=()=>{const s=S.set;const r=(n,v,l)=>`<label><input type="radio" name="${n}" value="${v}" ${(s[n]||'')==v?'checked':''}> ${l}</label>`;
@@ -266,9 +299,11 @@ $('#setbtn').onclick=()=>{const s=S.set;const r=(n,v,l)=>`<label><input type="ra
  <fieldset style="border:0;padding:0;margin:0"><legend class="row">Colours</legend><div class="opts2">${r('theme','','Light')}${r('theme','dark','Dark')}${r('theme','contrast','High contrast')}</div></fieldset>
  <fieldset style="border:0;padding:0;margin:0"><legend class="row">Reading</legend><div class="opts2">${r('spacing','','Normal spacing')}${r('spacing','wide','Wider spacing')}</div></fieldset>
  <fieldset style="border:0;padding:0;margin:0"><legend class="row">Movement</legend><div class="opts2">${r('motion','','Normal')}${r('motion','reduce','Reduce movement')}</div></fieldset>
+ <hr style="border:0;border-top:1px solid var(--line);margin:8px 0 18px"><div class="row">Without internet</div><div id="offset" style="margin:6px 0 18px"></div>
  <hr style="border:0;border-top:1px solid var(--line);margin:8px 0 18px"><div class="row">Your progress</div><p style="margin:4px 0 12px;color:var(--ink2);font-size:.95rem">Progress is saved in this browser. To continue on another phone or laptop, save a progress file here and open it there.</p>
  <div class="toolrow" style="margin:0"><button type="button" class="btn sm" id="exp">Save a progress file</button><label class="btn sm ghost" for="imp">Open a progress file</label><input type="file" id="imp" accept=".json,application/json" class="sr"><button type="button" class="btn sm ghost" id="rst">Start again</button></div>
  <div class="toolrow"><button class="btn lime" data-close>Done</button></div></form>`);
+ offlinePanel($('#offset',d),false);
  $$('input[type=radio]',d).forEach(x=>x.onchange=()=>{S.set[x.name]=x.value;if(x.name==='fs')S.set.fs=x.value||1;save();applySettings()});
  $('#snm',d).onchange=e=>{S.name=e.target.value.trim();save()};
  $('#exp',d).onclick=()=>{const b=new Blob([JSON.stringify(S)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='leadership-academy-progress.json';a.click();say('Progress file saved')};
@@ -281,7 +316,7 @@ $('#helpbtn').onclick=()=>openDlg(`<div class="dlg"><div style="display:flex;jus
  <ul><li><b>Watch and read:</b> a short video and the same content as text, for each lesson.</li><li><b>Check:</b> quick questions with feedback straight away.</li><li><b>Practise:</b> examples, and the Leadership Academy App.</li><li><b>Apply:</b> a form and a task in your own school. You can print any form, blank or filled in.</li><li><b>Reflect:</b> a private reflection and a short survey.</li></ul>
  <p>The bar at the top shows your progress through the whole programme. Each module picture shows its own progress, and a tick when it is finished.</p>
  <p><b>Make it work for you:</b> in Settings you can make the text larger, use dark or high-contrast colours, add spacing and reduce movement. Everything works with a keyboard and screen readers.</p>
- <p>Your progress is saved on this device. Use Settings to move it to another device.</p></div><button class="btn lime" data-close>Got it</button></div>`);
+ <p>Your progress is saved on this device. Use Settings to move it to another device.</p><p><b>No internet?</b> Press <b>Download for offline use</b> on the home page or in Settings. On a phone you can also install the App on your home screen.</p></div><button class="btn lime" data-close>Got it</button></div>`);
 
 route().catch(e=>{$('#main').innerHTML='<p style="padding:40px">Sorry, the courses could not be loaded. Please check your connection and reload the page.</p>';console.error(e)});
 })();

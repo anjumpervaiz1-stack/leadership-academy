@@ -246,3 +246,9 @@ dialog::backdrop{background:rgba(11,10,6,.55)}
 #main:focus{outline:none}
 @media (max-width:520px){.brand>span{display:none}.top .in{gap:8px;padding:8px 12px}.top .prog{min-width:0}}
 @media print{.fld,.q,.growth,fieldset{break-inside:avoid}.fld .l,legend{break-after:avoid}}
+
+.offcard{max-width:1400px;margin:22px auto 0;padding:18px 22px}
+@media (min-width:1441px){.offcard{margin-left:auto;margin-right:auto}}
+.offrow{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+[hidden]{display:none!important}
+@media print{.offcard{display:none}}
