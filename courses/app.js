@@ -24,6 +24,16 @@ function applySettings(){const r=document.documentElement,s=S.set;r.dataset.them
 applySettings();
 
 let CAT=null;const MODS={};
+const ONLINE='https://academy.worldls.com.au/courses/';
+/* Data: fetch the .json when served from a website; when opened from a folder (file://) the browser blocks fetch, so load the matching .js file instead. */
+function loadData(path,setter){
+ const viaScript=()=>new Promise((ok,no)=>{const sc=document.createElement('script');sc.src=path.replace(/\.json$/,'.js');sc.onload=()=>{const v=setter();v?ok(v):no(new Error('empty'))};sc.onerror=no;document.head.append(sc)});
+ if(location.protocol==='file:')return viaScript();
+ return fetch(path).then(r=>{if(!r.ok)throw 0;return r.json()}).catch(viaScript);
+}
+window.WLS_MOD=window.WLS_MOD||{};
+/* Videos: if a video is not in this copy (for example the backup without videos), play it from the website. */
+const SRC=src=>`<source src="${src}" type="video/mp4" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='${ONLINE}'+this.getAttribute('src');this.parentNode.load()}">`;
 const modById=id=>{for(const c of CAT.courses)for(const m of c.modules)if(m.id===id)return [c,m];return []};
 const modPct=m=>{const n=m.steps.length;if(!n)return 0;let k=0;for(let i=0;i<n;i++)if(done(m.id,i))k++;return k/n};
 const coursePct=c=>{const all=c.modules.filter(m=>m.steps.length);if(!all.length)return 0;let a=0,b=0;for(const m of all){b+=m.steps.length;for(let i=0;i<m.steps.length;i++)if(done(m.id,i))a++}return a/b};
@@ -46,7 +56,7 @@ const say=t=>{$('#live').textContent='';setTimeout(()=>$('#live').textContent=t,
 
 /* ---------- routing ---------- */
 async function route(){
- if(!CAT){CAT=await (await fetch('data/catalog.json')).json()}
+ if(!CAT){CAT=await loadData('data/catalog.json',()=>window.WLS_CAT)}
  const h=location.hash.replace(/^#\/?/,'').split('/');
  closeDrawer();
  if(!S.seen&&h[0]!=='m'){return welcome()}
@@ -59,7 +69,7 @@ const go=h=>{location.hash=h};
 function focusMain(){const m=$('#main');m.focus({preventScroll:true});scrollTo(0,0)}
 
 /* ---------- welcome (first visit) ---------- */
-function introVideo(){const v=CAT.intro;return `<div class="vidwrap"><video controls preload="metadata" playsinline poster="${v.poster}" aria-label="${esc(v.title)}"><source src="${v.src}" type="video/mp4">${v.vtt?`<track kind="captions" srclang="en" label="English" src="${v.vtt}" default>`:''}</video></div>`}
+function introVideo(){const v=CAT.intro;return `<div class="vidwrap"><video controls preload="metadata" playsinline poster="${v.poster}" aria-label="${esc(v.title)}">${SRC(v.src)}${v.vtt?`<track kind="captions" srclang="en" label="English" src="${v.vtt}" default>`:''}</video></div>`}
 function welcome(){
  document.title='Welcome · Leadership Academy courses';
  $('#main').innerHTML=`<section class="hero" aria-labelledby="wt"><div class="in"><div>
@@ -125,7 +135,7 @@ function coursePage(id){
 }
 
 /* ---------- module player ---------- */
-async function loadMod(id){if(!MODS[id])MODS[id]=await (await fetch('data/m/'+id+'.json')).json();return MODS[id]}
+async function loadMod(id){if(!MODS[id])MODS[id]=await loadData('data/m/'+id+'.json',()=>window.WLS_MOD[id]);return MODS[id]}
 function closeDrawer(){$('.side')?.classList.remove('open');$('.scrim')?.remove()}
 async function player(id,i){
  const [c,mi]=modById(id);if(!mi)return home();
@@ -158,7 +168,7 @@ function cleanHTML(h){return String(h||'').replace(/<script[\s\S]*?<\/script>/gi
 function renderStep(mid,i,st,el){
  const T=st.t;
  if(T==='video'){
-  el.innerHTML=`<div class="vidwrap" style="max-width:960px"><video controls preload="metadata" playsinline ${st.poster?`poster="${st.poster}"`:''}><source src="${st.src}" type="video/mp4">${st.vtt?`<track kind="captions" srclang="en" label="English" src="${st.vtt}" default>`:''}</video></div>
+  el.innerHTML=`<div class="vidwrap" style="max-width:960px"><video controls preload="metadata" playsinline ${st.poster?`poster="${st.poster}"`:''}>${SRC(st.src)}${st.vtt?`<track kind="captions" srclang="en" label="English" src="${st.vtt}" default>`:''}</video></div>
   <p class="notice" style="max-width:960px;margin-top:16px">${st.note?esc(st.note):'The text of this video is in the next step, so you can read it at your own pace.'}</p>
   <div class="toolrow">${done(mid,i)?`<span class="status ok">${ic('check')} Watched</span>`:`<button class="btn sm ghost" id="mw">${ic('check')} Mark as watched</button>`}</div>`;
   const v=$('video',el);v.addEventListener('timeupdate',()=>{if(!done(mid,i)&&v.duration&&v.currentTime/v.duration>.9){mark(mid,i);say('Video marked as watched')}});
