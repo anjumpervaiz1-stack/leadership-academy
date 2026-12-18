@@ -116,7 +116,7 @@ function home(){
  ${CAT.courses.map(c=>`<section class="course" aria-labelledby="c_${c.id}"><div class="chead"><div><div class="label">${esc(c.label)}</div><h2 id="c_${c.id}"><a href="#/course/${c.id}" style="color:inherit;text-decoration:none">${esc(c.title)}</a></h2></div>
   <div class="cp"><div class="bar" aria-hidden="true"><i style="width:${P(coursePct(c))}"></i></div><span>${P(coursePct(c))} · ${c.modules.length} module${c.modules.length>1?'s':''}</span></div></div>
   <div class="grid">${c.modules.map(m=>modCard(c,m)).join('')}</div></section>`).join('')}
- <footer class="foot"><span>World Learning Services · in Kuwait with Averroes</span><span>Built on the Ministry of Education’s School Leadership Standards (2024), the Guidebook for Public Schools and the Job Description Cards</span></footer>`;
+ <footer class="foot"><span><a href="../">Leadership Academy home</a> · <a href="../app/">Standards App</a></span><span>World Learning Services · in Kuwait with Averroes</span><span>Built on the Ministry of Education’s School Leadership Standards (2024), the Guidebook for Public Schools and the Job Description Cards</span></footer>`;
  offlinePanel($('#offhome'),true);
  $('#introbtn').onclick=()=>{const v=$('.hero video');v.scrollIntoView({behavior:'smooth',block:'center'});v.focus();v.play().catch(()=>{})};
  $('.hero video').addEventListener('ended',()=>mark('START',0));
