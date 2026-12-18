@@ -1,0 +1,277 @@
+/* School Leadership Academy: Courses. Plain JS, no build step. Progress is kept in this browser (localStorage). */
+(()=>{
+'use strict';
+const KEY='wls-courses-v1';
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const IC={
+ check:'<path d="M20 6 9 17l-5-5"/>',play:'<path d="M7 4v16l13-8z"/>',menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+ left:'<path d="m15 18-6-6 6-6"/>',right:'<path d="m9 18 6-6-6-6"/>',print:'<path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v8H6z"/>',
+ video:'<rect x="2" y="5" width="15" height="14" rx="2"/><path d="m17 10 5-3v10l-5-3"/>',page:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h6"/>',
+ quiz:'<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/>',form:'<path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>',
+ task:'<path d="M3 21h18M5 21V9l7-5 7 5v12M9 21v-6h6v6"/>',chat:'<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',star:'<path d="m12 2 3 7 7 .6-5.3 4.6L18.4 21 12 17.3 5.6 21l1.7-6.8L2 9.6 9 9z"/>',
+ gauge:'<path d="M12 14l4-4"/><path d="M3.3 19a10 10 0 1 1 17.4 0"/>',phone:'<rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/>',close:'<path d="M18 6 6 18M6 6l12 12"/>',help:'<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/>'};
+const ic=(n,cls='i')=>`<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true">${IC[n]||''}</svg>`;
+const TYPEICON={video:'video',page:'page',start:'page',app:'phone',quiz:'quiz',check:'quiz',rating:'gauge',sa:'gauge',form:'form',task:'task',reflect:'chat'};
+
+/* ---------- state ---------- */
+let S;try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){S={}}
+S.steps=S.steps||{};S.data=S.data||{};S.set=S.set||{};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const done=(m,i)=>!!(S.steps[m+':'+i]&&S.steps[m+':'+i].d);
+const mark=(m,i,extra)=>{S.steps[m+':'+i]=Object.assign(S.steps[m+':'+i]||{},{d:1,t:Date.now()},extra||{});save();refreshProgress()};
+function applySettings(){const r=document.documentElement,s=S.set;r.dataset.theme=s.theme||'light';r.dataset.spacing=s.spacing||'normal';r.dataset.motion=s.motion||'';r.style.setProperty('--fs',s.fs||1)}
+applySettings();
+
+let CAT=null;const MODS={};
+const modById=id=>{for(const c of CAT.courses)for(const m of c.modules)if(m.id===id)return [c,m];return []};
+const modPct=m=>{const n=m.steps.length;if(!n)return 0;let k=0;for(let i=0;i<n;i++)if(done(m.id,i))k++;return k/n};
+const coursePct=c=>{const all=c.modules.filter(m=>m.steps.length);if(!all.length)return 0;let a=0,b=0;for(const m of all){b+=m.steps.length;for(let i=0;i<m.steps.length;i++)if(done(m.id,i))a++}return a/b};
+const totals=()=>{let a=0,b=0,mods=0,md=0;for(const c of CAT.courses)for(const m of c.modules){if(!m.steps.length)continue;mods++;b+=m.steps.length;let k=0;for(let i=0;i<m.steps.length;i++)if(done(m.id,i)){a++;k++}if(k===m.steps.length)md++}return {pct:b?a/b:0,mods,md}};
+const P=x=>Math.round(x*100)+'%';
+function refreshProgress(){if(!CAT)return;const t=totals();const b=$('#topbar i');if(b)b.style.width=P(t.pct);const p=$('#toppct');if(p)p.textContent=P(t.pct);const bar=$('#topbar');if(bar){bar.setAttribute('aria-valuenow',Math.round(t.pct*100));bar.setAttribute('aria-valuetext',`${P(t.pct)} complete, ${t.md} of ${t.mods} modules`)}}
+
+/* ---------- shell ---------- */
+document.body.innerHTML=`<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="in">
+ <a class="brand" href="#/home" aria-label="School Leadership Academy courses, home"><img src="img/wls.png" alt=""><span><b>Leadership Academy</b><small class="label">Courses for Kuwait’s school leaders</small></span></a>
+ <div class="prog" title="Your overall progress"><span class="label lbl">Progress</span><div class="bar" id="topbar" role="progressbar" aria-label="Overall progress" aria-valuemin="0" aria-valuemax="100"><i style="width:0"></i></div><span class="pct" id="toppct">0%</span></div>
+ <button class="iconbtn" id="helpbtn" aria-label="How to use this App">${ic('help')}</button>
+ <button class="iconbtn" id="setbtn" aria-label="Settings: text size, colours and progress">${ic('gear')}</button>
+</div></header>
+<main id="main" tabindex="-1"></main>
+<dialog id="dlg" aria-labelledby="dlgt"></dialog>
+<div aria-live="polite" class="sr" id="live"></div>`;
+const say=t=>{$('#live').textContent='';setTimeout(()=>$('#live').textContent=t,50)};
+
+/* ---------- routing ---------- */
+async function route(){
+ if(!CAT){CAT=await (await fetch('data/catalog.json')).json()}
+ const h=location.hash.replace(/^#\/?/,'').split('/');
+ closeDrawer();
+ if(!S.seen&&h[0]!=='m'){return welcome()}
+ if(h[0]==='course')return coursePage(h[1]);
+ if(h[0]==='m')return player(h[1],+(h[2]||0));
+ return home();
+}
+addEventListener('hashchange',route);
+const go=h=>{location.hash=h};
+function focusMain(){const m=$('#main');m.focus({preventScroll:true});scrollTo(0,0)}
+
+/* ---------- welcome (first visit) ---------- */
+function introVideo(){const v=CAT.intro;return `<div class="vidwrap"><video controls preload="metadata" playsinline poster="${v.poster}" aria-label="${esc(v.title)}"><source src="${v.src}" type="video/mp4">${v.vtt?`<track kind="captions" srclang="en" label="English" src="${v.vtt}" default>`:''}</video></div>`}
+function welcome(){
+ document.title='Welcome · Leadership Academy courses';
+ $('#main').innerHTML=`<section class="hero" aria-labelledby="wt"><div class="in"><div>
+ <div class="label">Start here</div><h1 id="wt">From Standards to Practice</h1>
+ <p>Welcome. Before you begin, watch this six-minute introduction. It explains why Kuwait is developing its school leaders against the School Leadership Standards, and how these courses help you lead a better school.</p>
+ <form class="dlg" style="padding:0;margin:0 0 20px" id="nameform"><label for="nm" style="display:block;font-weight:600;margin-bottom:8px">Your name (optional, printed on your forms)</label><input id="nm" type="text" autocomplete="name" value="${esc(S.name||'')}" style="width:100%;max-width:420px;font:inherit;padding:12px 14px;border-radius:10px;border:0"></form>
+ <div class="acts"><button class="btn lime" id="startbtn">${ic('right')} Start learning</button></div>
+ <div class="meta"><span>7 courses · 39 modules</span><span>Works on phone and laptop</span><span>Your progress is saved on this device</span></div>
+ </div><div>${introVideo()}<div class="meta"><span>From Standards to Practice · 6 min 15 s · English captions</span></div></div></div></section>`;
+ $('#startbtn').onclick=()=>{S.name=$('#nm').value.trim();S.seen=1;save();const v=$('video');if(v&&v.currentTime>200)mark('START',0);go('#/home');route()};
+ $('#nameform').onsubmit=e=>{e.preventDefault();$('#startbtn').click()};
+ const v=$('video');v.addEventListener('ended',()=>mark('START',0));
+ focusMain();
+}
+
+/* ---------- home ---------- */
+function thumbStyle(m){return m.thumb?`style="background-image:url('${m.thumb}')"`:''}
+function modCard(c,m){
+ const p=modPct(m),n=m.steps.length;const st=!n?'<span class="status">Coming soon</span>':p>=1?`<span class="status ok">${ic('check')} Completed</span>`:p>0?`<span class="status ip">In progress · ${P(p)}</span>`:'<span class="status">Not started</span>';
+ const href=n?`#/m/${m.id}/${firstOpen(m)}`:'#/course/'+c.id;
+ return `<a class="mod ${n?'':'soon'}" href="${href}" aria-label="${esc(m.id+' '+m.title)}. ${!n?'Coming soon':p>=1?'Completed':p>0?P(p)+' complete':'Not started'}">
+ <div class="thumb" ${thumbStyle(m)}>${p>=1?`<span class="done">${ic('check')}</span>`:''}<span class="tb"><i style="width:${P(p)}"></i></span></div>
+ <div class="body"><h3>${esc(m.title)}</h3>${st}</div></a>`}
+function firstOpen(m){for(let i=0;i<m.steps.length;i++)if(!done(m.id,i))return i;return 0}
+function lastPlace(){const l=S.last;if(!l)return null;const [c,m]=modById(l.m)||[];return m?{c,m,i:l.i}:null}
+function home(){
+ document.title='My learning · Leadership Academy courses';
+ const t=totals(),lp=lastPlace();
+ const badges=CAT.courses.filter(c=>c.badge).map(c=>{const on=coursePct(c)>=1;return `<span class="badge ${on?'on':''}"><span class="dot">${ic(on?'check':'star')}</span>${esc(c.badge)}${on?'':' <span class="sr">(not yet earned)</span>'}</span>`}).join('');
+ $('#main').innerHTML=`
+ <section class="hero" aria-labelledby="ht"><div class="in"><div>
+  <div class="label">School Leadership Programme · Kuwait</div>
+  <h1 id="ht">From Standards to Practice</h1>
+  <p>Seven courses and thirty-nine modules built on Kuwait’s School Leadership Standards. Learn, reflect, apply it in your own school, and keep growing.</p>
+  <div class="acts">${lp?`<a class="btn lime" href="#/m/${lp.m.id}/${lp.i}">${ic('play')} Continue: ${esc(lp.m.id)}</a>`:`<a class="btn lime" href="#/m/${CAT.courses[0].modules[0].id}/0">${ic('play')} Start here</a>`}<button class="btn cream" id="introbtn">${ic('video')} Watch the introduction</button></div>
+ </div><div>${introVideo()}</div></div></section>
+ <section class="summary" aria-label="Your progress">
+  <div class="card sumcard"><div class="label">Your progress</div><h2>${t.md} of ${t.mods} modules completed</h2>
+   <div class="bigbar" role="progressbar" aria-label="All courses" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(t.pct*100)}"><i style="width:${P(t.pct)}"></i></div><div style="font-size:.95rem;color:var(--ink2)">${P(t.pct)} of all the steps in the programme</div>
+   <div class="minis">${CAT.courses.filter(c=>c.modules.some(m=>m.steps.length)).map(c=>`<div class="mini"><a href="#/course/${c.id}">${esc(c.short)}</a> · ${P(coursePct(c))}<div class="bar"><i style="width:${P(coursePct(c))}"></i></div></div>`).join('')}</div></div>
+  <div class="card sumcard"><div class="label">Badges</div><h2>One for each course</h2><p style="margin:0;color:var(--ink2)">Complete every step of a course to earn its badge.</p><div class="badges">${badges}</div></div>
+ </section>
+ ${CAT.courses.map(c=>`<section class="course" aria-labelledby="c_${c.id}"><div class="chead"><div><div class="label">${esc(c.label)}</div><h2 id="c_${c.id}"><a href="#/course/${c.id}" style="color:inherit;text-decoration:none">${esc(c.title)}</a></h2></div>
+  <div class="cp"><div class="bar" aria-hidden="true"><i style="width:${P(coursePct(c))}"></i></div><span>${P(coursePct(c))} · ${c.modules.length} module${c.modules.length>1?'s':''}</span></div></div>
+  <div class="grid">${c.modules.map(m=>modCard(c,m)).join('')}</div></section>`).join('')}
+ <footer class="foot"><span>World Learning Services · in Kuwait with Averroes</span><span>Built on the Ministry of Education’s School Leadership Standards (2024), the Guidebook for Public Schools and the Job Description Cards</span></footer>`;
+ $('#introbtn').onclick=()=>{const v=$('.hero video');v.scrollIntoView({behavior:'smooth',block:'center'});v.focus();v.play().catch(()=>{})};
+ $('.hero video').addEventListener('ended',()=>mark('START',0));
+ refreshProgress();focusMain();
+}
+
+/* ---------- course page ---------- */
+function coursePage(id){
+ const c=CAT.courses.find(x=>x.id===id);if(!c)return home();
+ document.title=c.title+' · Leadership Academy courses';
+ $('#main').innerHTML=`<nav class="crumbs" style="margin-top:20px" aria-label="Breadcrumb"><a href="#/home">My learning</a> › ${esc(c.short)}</nav>
+ <section class="cpage"><div><div class="label">${esc(c.label)}</div><h1 class="serif" style="font-size:clamp(2.4rem,4.6vw,3.8rem);margin:10px 0 14px">${esc(c.title)}</h1><p style="font-size:1.1rem;color:var(--ink2);max-width:40em">${esc(c.desc||'')}</p>
+ <div style="display:flex;align-items:center;gap:12px;max-width:420px"><div class="bar"><i style="width:${P(coursePct(c))}"></i></div><b>${P(coursePct(c))}</b></div></div>
+ <img src="${c.thumb}" alt=""></section>
+ <div class="grid">${c.modules.map(m=>modCard(c,m)).join('')}</div>
+ ${c.modules.every(m=>!m.steps.length)?'<p class="notice" style="margin-top:20px">The modules of this course are being prepared. They will appear here when they are ready.</p>':''}`;
+ refreshProgress();focusMain();
+}
+
+/* ---------- module player ---------- */
+async function loadMod(id){if(!MODS[id])MODS[id]=await (await fetch('data/m/'+id+'.json')).json();return MODS[id]}
+function closeDrawer(){$('.side')?.classList.remove('open');$('.scrim')?.remove()}
+async function player(id,i){
+ const [c,mi]=modById(id);if(!mi)return home();
+ const M=await loadMod(id);i=Math.max(0,Math.min(i,M.steps.length-1));const st=M.steps[i];
+ S.last={m:id,i};save();
+ document.title=`${st.title} · ${id} · Leadership Academy courses`;
+ let grp='';const list=M.steps.map((s,k)=>{let g='';if(s.grp&&s.grp!==grp){grp=s.grp;g=`<li class="grp" aria-hidden="true">${esc(grp)}</li>`}
+  return g+`<li><a href="#/m/${id}/${k}" ${k===i?'aria-current="step"':''}><span class="st ${done(id,k)?'ok':''}">${done(id,k)?ic('check'):''}</span><span>${esc(s.title)}<span class="sr">${done(id,k)?', done':''}</span></span></a></li>`}).join('');
+ const mp=modPct(mi);
+ $('#main').innerHTML=`<div class="player">
+ <nav class="side card" aria-label="Steps in this module" id="side"><div style="display:flex;justify-content:space-between;align-items:center"><div class="label" style="margin-left:6px">${esc(c.short)} · ${esc(id)}</div><button class="iconbtn drawerbtn" id="closeside" aria-label="Close the list of steps">${ic('close')}</button></div>
+  <h2>${esc(mi.title)}</h2><div class="mbar"><div class="bar"><i style="width:${P(mp)}"></i></div><span>${P(mp)}</span></div><ol class="steps">${list}</ol></nav>
+ <div class="stage"><div class="crumbs" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><button class="btn sm ghost drawerbtn" id="openside" aria-controls="side">${ic('menu')} Steps · ${M.steps.filter((s,k)=>done(id,k)).length}/${M.steps.length}</button><a href="#/home">My learning</a> › <a href="#/course/${c.id}">${esc(c.short)}</a> › ${esc(id)}</div>
+ <article class="card stepcard" aria-labelledby="sth">
+  <div class="printhead"><span><b>${esc(id)} ${esc(mi.title)}</b><br>${esc(st.title)}</span><span>${esc(S.name||'Name: ____________________')}<br>Printed ${new Date().toLocaleDateString('en-GB')}</span><img src="img/wls.png" alt=""></div>
+  <div class="label">${esc(st.grp||'')}${st.grp?' · ':''}Step ${i+1} of ${M.steps.length}</div><h1 id="sth">${esc(st.title)}</h1>
+  <div id="stepbody"></div></article>
+ <nav class="navbar" aria-label="Step navigation">${i>0?`<a class="btn ghost" href="#/m/${id}/${i-1}">${ic('left')}<span>Previous<small>${esc(M.steps[i-1].title)}</small></span></a>`:'<span></span>'}
+ ${i<M.steps.length-1?`<a class="btn nx" href="#/m/${id}/${i+1}" id="nextbtn"><span>Next<small>${esc(M.steps[i+1].title)}</small></span>${ic('right')}</a>`:nextModuleBtn(c,mi)}</nav></div></div>`;
+ $('#openside').onclick=()=>{$('#side').classList.add('open');const s=document.createElement('div');s.className='scrim';s.onclick=closeDrawer;document.body.append(s);$('#closeside').focus()};
+ $('#closeside').onclick=()=>{closeDrawer();$('#openside').focus()};
+ renderStep(id,i,st,$('#stepbody'));
+ refreshProgress();focusMain();
+}
+function nextModuleBtn(c,m){const all=CAT.courses.flatMap(x=>x.modules.filter(y=>y.steps.length));const k=all.findIndex(x=>x.id===m.id);const n=all[k+1];return n?`<a class="btn lime" href="#/m/${n.id}/0"><span>Next module<small>${esc(n.id+' '+n.title)}</small></span>${ic('right')}</a>`:`<a class="btn lime" href="#/home">Back to My learning</a>`}
+const printBtn=(label='Print')=>`<button class="btn sm ghost" data-print>${ic('print')} ${label}</button>`;
+function wirePrint(el){$$('[data-print]',el).forEach(b=>b.onclick=()=>{$$('textarea',el).forEach(t=>{t.style.height='auto';t.style.height=t.scrollHeight+'px'});window.print()})}
+function cleanHTML(h){return String(h||'').replace(/<script[\s\S]*?<\/script>/gi,'').replace(/\son\w+="[^"]*"/gi,'').replace(/<table/g,'<div class="tw"><table').replace(/<\/table>/g,'</table></div>')}
+
+function renderStep(mid,i,st,el){
+ const T=st.t;
+ if(T==='video'){
+  el.innerHTML=`<div class="vidwrap" style="max-width:960px"><video controls preload="metadata" playsinline ${st.poster?`poster="${st.poster}"`:''}><source src="${st.src}" type="video/mp4">${st.vtt?`<track kind="captions" srclang="en" label="English" src="${st.vtt}" default>`:''}</video></div>
+  <p class="notice" style="max-width:960px;margin-top:16px">${st.note?esc(st.note):'The text of this video is in the next step, so you can read it at your own pace.'}</p>
+  <div class="toolrow">${done(mid,i)?`<span class="status ok">${ic('check')} Watched</span>`:`<button class="btn sm ghost" id="mw">${ic('check')} Mark as watched</button>`}</div>`;
+  const v=$('video',el);v.addEventListener('timeupdate',()=>{if(!done(mid,i)&&v.duration&&v.currentTime/v.duration>.9){mark(mid,i);say('Video marked as watched')}});
+  $('#mw',el)&&($('#mw',el).onclick=()=>{mark(mid,i);renderStep(mid,i,st,el);say('Marked as watched')});return}
+ if(T==='page'||T==='start'||T==='app'){
+  el.innerHTML=`<div class="prose">${cleanHTML(st.html)}</div><div class="toolrow noprint">${printBtn('Print this page')}</div>`;wirePrint(el);
+  $$('a[href^="http"]',el).forEach(a=>{a.target='_blank';a.rel='noopener';if(!a.querySelector('.sr'))a.insertAdjacentHTML('beforeend','<span class="sr"> (opens in a new tab)</span>')});
+  $$('a[data-step]',el).forEach(a=>a.href=`#/m/${mid}/${a.dataset.step}`);
+  if(!done(mid,i))mark(mid,i);return}
+ if(T==='file'){el.innerHTML=`<div class="prose">${cleanHTML(st.html)}</div><div class="filecard">${ic('page')}<div style="flex:1"><b>${esc(st.fname)}</b><span style="color:var(--ink2);font-size:.95rem">Word document. Open it on your laptop to print or fill in.</span></div><a class="btn sm" href="${st.href}" download id="dl">Download</a></div>`;$('#dl',el).onclick=()=>{if(!done(mid,i))mark(mid,i)};return}
+ if(T==='quiz'||T==='check')return renderQuiz(mid,i,st,el);
+ if(T==='rating'||T==='sa')return renderRating(mid,i,st,el);
+ if(T==='form')return renderForm(mid,i,st,el);
+ if(T==='task')return renderTask(mid,i,st,el);
+ if(T==='reflect')return renderReflect(mid,i,st,el);
+ el.innerHTML='<p>This step is not available.</p>';
+}
+
+function renderQuiz(mid,i,st,el){
+ const key=mid+':'+i;const D=S.data[key]=S.data[key]||{a:{}};const final=st.t==='check',pass=st.pass||0.8;
+ const qs=st.qs;
+ el.innerHTML=`<div class="prose" style="margin-bottom:18px">${cleanHTML(st.intro||'')}</div>
+ <form id="qf" class="noprint-not">${qs.map((q,k)=>`<fieldset class="q" id="q${k}"><legend>${k+1}. ${esc(q.q)}</legend><div class="opts">${q.o.map((o,j)=>`<label class="opt" id="o${k}_${j}"><input type="radio" name="q${k}" value="${j}" ${D.a[k]==j?'checked':''} ${!final&&D.a[k]==q.c?'disabled':''}><span>${esc(o)}</span></label>`).join('')}</div><div class="fbx" id="fb${k}" aria-live="polite"></div></fieldset>`).join('')}
+ ${final?`<div class="toolrow"><button class="btn lime" type="submit">${ic('check')} Submit my answers</button><button class="btn ghost" type="button" id="retry">Try again</button></div><div id="res"></div>`:''}</form>`;
+ const show=(k)=>{const q=qs[k],a=D.a[k];if(a==null)return;const ok=a==q.c;$$(`#q${k} .opt`,el).forEach((o,j)=>{o.classList.toggle('right',j==q.c&&ok);o.classList.toggle('wrong',j==a&&!ok)});
+  const f=$('#fb'+k,el);f.innerHTML=`<div class="fb ${ok?'right':'wrong'}"><b>${ok?'Right.':'Not quite.'}</b>${!ok&&!final?' <span>You can choose another answer.</span>':''} ${esc(q.fb?(q.fb[a]||''):ok?(q.fr||''):(q.fw||''))}${q.e?`<div style="margin-top:6px">${esc(q.e)}</div>`:''}</div>`};
+ const finish=()=>{const n=qs.length,got=qs.filter((q,k)=>D.a[k]!=null).length;if(got===n){if(st.after&&!$('#qafter',el))$('#qf',el).insertAdjacentHTML('beforeend',`<div class="prose" id="qafter" style="margin-top:18px">${cleanHTML(st.after)}</div>`);if(!done(mid,i)){mark(mid,i);say('All questions answered. Step complete.')}}};
+ if(!final){finish();qs.forEach((q,k)=>{show(k);$$(`input[name=q${k}]`,el).forEach(r=>r.onchange=()=>{D.a[k]=+r.value;save();if(D.a[k]==q.c)$$(`input[name=q${k}]`,el).forEach(x=>x.disabled=true);show(k);finish()})})}
+ else{
+  const res=()=>{if(D.sub==null)return;const n=qs.length,sc=qs.filter((q,k)=>D.a[k]==q.c).length,ok=sc/n>=pass;
+   $('#res',el).innerHTML=`<div class="score" role="status"><b>${sc} / ${n}</b><span>${ok?'Passed. Well done.':`You need ${Math.ceil(pass*n)} to pass. Look at the feedback, then try again.`}</span></div>`;qs.forEach((q,k)=>show(k));
+   if(ok&&!done(mid,i))mark(mid,i,{score:sc+'/'+n});};
+  $$('input[type=radio]',el).forEach(r=>r.onchange=()=>{D.a[+r.name.slice(1)]=+r.value;save()});
+  $('#qf',el).onsubmit=e=>{e.preventDefault();const miss=qs.findIndex((q,k)=>D.a[k]==null);if(miss>=0){say('Please answer question '+(miss+1));$('#q'+miss,el).scrollIntoView({block:'center'});return}D.sub=Date.now();save();res();$('#res',el).scrollIntoView({block:'center'})};
+  $('#retry',el).onclick=()=>{D.a={};D.sub=null;save();renderQuiz(mid,i,st,el)};res();
+ }
+}
+
+function renderRating(mid,i,st,el){
+ const key=mid+':'+i;const D=S.data[key]=S.data[key]||{};const sa=st.t==='sa';
+ el.innerHTML=`<div class="prose" style="margin-bottom:18px">${cleanHTML(st.intro||'')}</div>
+ <form class="form" id="rf">${st.items.map((it,k)=>it.kind==='text'?`<div class="fld"><label class="l" for="r${k}">${esc(it.q)}</label><textarea id="r${k}">${esc(D[k]||'')}</textarea></div>`:
+ `<fieldset class="fld"><legend class="l">${sa?`<span class="label" style="display:block;margin-bottom:4px">${esc(it.code||'')}</span>`:''}${esc(it.q)}</legend><div class="scale">${it.o.map((o,j)=>`<label><input type="radio" name="r${k}" value="${j}" ${D[k]==j?'checked':''}> ${esc(o)}</label>`).join('')}</div></fieldset>`).join('')}
+ <div class="toolrow"><button class="btn lime" type="submit">${ic('check')} Save my answers</button>${printBtn()}</div><div id="rres"></div></form>`;wirePrint(el);
+ const growth=()=>{if(st.cmp==null||!D.saved)return '';const B=S.data[mid+':'+st.cmp]||{};const before=MODS[mid].steps[st.cmp];if(!B.saved)return '<p class="notice" style="margin-top:16px">Answer the confidence check at the start of the module to see how much you have grown.</p>';
+  const rows=before.items.map((it,k)=>{if(it.kind==='text')return '';const j=st.items.findIndex(x=>x.q===it.q);if(j<0||D[j]==null||B[k]==null)return '';const b0=+it.o[B[k]],a0=+st.items[j].o[D[j]];if(isNaN(b0)||isNaN(a0))return '';
+   return `<div class="row"><span>${esc(it.q)}</span><div class="bars" aria-label="Before ${b0} of 5, now ${a0} of 5"><span style="width:${b0*20}%"></span><span class="a" style="width:${a0*20}%"></span></div></div>`}).join('');
+  return rows?`<div class="growth"><h3>How much you have grown</h3><div class="key"><span><i></i>Before the module</span><span><i class="a"></i>Now</span></div>${rows}</div>`:''};
+ const pathway=()=>{if(!st.path||!D.saved)return '';const k=D[1];const sid=['S1','S2','S3','S4','S5'][k];const fm=CAT.courses.find(c=>c.id==='F');const nx=fm.modules.find(m=>m.steps.length&&modPct(m)<1);const sc=CAT.courses.find(c=>c.id===sid);
+  return `<div class="growth"><h3>Your suggested pathway</h3><ol><li>${nx?`Foundations: <a href="#/m/${nx.id}/0">${esc(nx.id+' '+nx.title)}</a>`:'Foundations: completed'}</li>${sc?`<li>Then <a href="#/course/${sc.id}">${esc(sc.short+': '+sc.title)}</a></li>`:''}<li>Then the other Standards, in any order.</li></ol><p style="margin:0;color:var(--ink2)">Talk this through with your Master Mentor at your first meeting.</p></div>`};
+ const result=()=>{if(!sa){if(D.saved)$('#rres',el).innerHTML=growth()+pathway();return}if(!D.saved)return;const pts={Always:3,Sometimes:2,Never:1};let s=0,n=0;st.items.forEach((it,k)=>{if(it.kind==='text')return;n++;s+=pts[it.o[D[k]]]||0});const mx=n*3,pc=Math.round(s/mx*100);
+  $('#rres',el).innerHTML=`<div class="score" role="status"><b>${s} / ${mx}</b><span>${pc}% · ${pc>=80?'A strength':pc>=60?'Developing':'A priority to look at first'}</span></div><div class="prose">${cleanHTML(st.after||'')}</div>`};
+ $('#rf',el).onsubmit=e=>{e.preventDefault();let miss=0;st.items.forEach((it,k)=>{if(it.kind==='text'){D[k]=$('#r'+k,el).value;return}const r=$(`input[name=r${k}]:checked`,el);if(r)D[k]=+r.value;else if(it.req!==false)miss++});
+  if(miss){say(miss+' question'+(miss>1?'s':'')+' still to answer');return}D.saved=Date.now();save();mark(mid,i);result();say('Saved')};result();
+}
+
+function fieldHTML(f,k,v){const id='f'+k;
+ if(f.type==='textarea')return `<div class="fld"><label class="l" for="${id}">${esc(f.name)}</label><textarea id="${id}">${esc(v||'')}</textarea></div>`;
+ if(f.type==='date')return `<div class="fld"><label class="l" for="${id}">${esc(f.name)}</label><input type="date" id="${id}" value="${esc(v||'')}"></div>`;
+ if(f.type==='radiobutton'||f.type==='menu')return `<fieldset class="fld"><legend class="l">${esc(f.name)}</legend>${f.opts.map((o,j)=>`<label class="ch"><input type="radio" name="${id}" value="${esc(o)}" ${v===o?'checked':''}> <span>${esc(o)}</span></label>`).join('')}</fieldset>`;
+ if(f.type==='checkbox')return `<fieldset class="fld"><legend class="l">${esc(f.name)}</legend>${f.opts.map(o=>`<label class="ch"><input type="checkbox" name="${id}" value="${esc(o)}" ${(v||[]).includes(o)?'checked':''}> <span>${esc(o)}</span></label>`).join('')}</fieldset>`;
+ return `<div class="fld"><label class="l" for="${id}">${esc(f.name)}</label><input type="text" id="${id}" value="${esc(v||'')}"></div>`}
+function readFields(el,fields){const o={};fields.forEach((f,k)=>{const id='f'+k;if(f.type==='checkbox')o[k]=$$(`input[name=${id}]:checked`,el).map(x=>x.value);else if(f.type==='radiobutton'||f.type==='menu')o[k]=$(`input[name=${id}]:checked`,el)?.value||'';else o[k]=$('#'+id,el).value});return o}
+function renderForm(mid,i,st,el){
+ const key=mid+':'+i;const D=S.data[key]=S.data[key]||{};
+ el.innerHTML=`<div class="prose" style="margin-bottom:14px">${cleanHTML(st.intro||'')}</div>
+ <p class="notice noprint">Fill in the form here and press <b>Save</b>. Your answers stay on this device. Use <b>Print</b> to print it or save it as a PDF for your mentor. You can also print it blank and fill it in by hand.</p>
+ <form class="form" id="ff" style="margin-top:20px">${st.fields.map((f,k)=>fieldHTML(f,k,D[k])).join('')}
+ <div class="toolrow"><button class="btn lime" type="submit">${ic('check')} Save</button>${printBtn('Print my form')}<button class="btn sm ghost" type="button" id="blank">${ic('print')} Print a blank copy</button><span class="saved" id="sv" role="status"></span></div></form>`;wirePrint(el);
+ $('#ff',el).onsubmit=e=>{e.preventDefault();Object.assign(D,readFields(el,st.fields));save();const filled=Object.values(D).filter(v=>Array.isArray(v)?v.length:String(v).trim()).length;if(filled)mark(mid,i);$('#sv',el).textContent='Saved '+new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})};
+ $('#blank',el).onclick=()=>{const f=$('#ff',el).cloneNode(true);$$('input[type=radio],input[type=checkbox]',f).forEach(x=>x.checked=false);$$('input[type=text],input[type=date]',f).forEach(x=>x.value='');$$('textarea',f).forEach(x=>{x.textContent='';x.style.height='9em'});const keep=$('#ff',el);keep.replaceWith(f);window.print();f.replaceWith(keep)};
+}
+function renderTask(mid,i,st,el){
+ const key=mid+':'+i;const D=S.data[key]=S.data[key]||{};
+ el.innerHTML=`<div class="prose">${cleanHTML(st.intro||'')}</div>
+ ${st.rubric&&st.rubric.length?`<h2 class="serif" style="font-size:1.8rem;margin:26px 0 8px">How your mentor will assess it</h2><div class="tw"><table class="rubric"><thead><tr><th scope="col">Criterion</th>${st.rubric[0].levels.map((l,k)=>`<th scope="col">Level ${k+1}</th>`).join('')}</tr></thead><tbody>${st.rubric.map(r=>`<tr><th scope="row" style="background:var(--bg3);color:var(--ink)">${esc(r.c)}</th>${r.levels.map(l=>`<td>${esc(l)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`:''}
+ <form class="form noprint" id="tf" style="margin-top:22px"><div class="fld"><label class="l" for="tn">My answer</label><textarea id="tn">${esc(D.n||'')}</textarea></div>
+ <label class="ch"><input type="checkbox" id="tdone" ${done(mid,i)?'checked':''}> <span><b>I have completed this task in my school and shared it with my mentor.</b></span></label>
+ <div class="toolrow"><button class="btn lime" type="submit">${ic('check')} Save</button>${printBtn('Print the task and rubric')}</div><p class="notice">Your answer stays on this device. Print the task and rubric to take to your meeting with your Master Mentor. In the full programme, you upload your evidence in Moodle and your mentor signs it off there.</p></form>`;wirePrint(el);
+ $('#tf',el).onsubmit=e=>{e.preventDefault();D.n=$('#tn',el).value;save();if($('#tdone',el).checked){mark(mid,i);say('Task marked as done')}else{delete S.steps[key];save();refreshProgress();say('Saved')}};
+}
+function renderReflect(mid,i,st,el){
+ const key=mid+':'+i;const D=S.data[key]=S.data[key]||{};
+ el.innerHTML=`<div class="prose">${cleanHTML(st.intro||'')}</div><form class="form" id="xf" style="margin-top:18px"><div class="fld"><label class="l" for="xr">My reflection</label><textarea id="xr" style="min-height:170px">${esc(D.r||'')}</textarea></div>
+ <div class="toolrow"><button class="btn lime" type="submit">${ic('check')} Save</button>${printBtn()}<span class="saved" id="xs" role="status"></span></div><p class="notice noprint">Your reflection stays private on this device. To share it with other principals, post it in your mentor group or in this module’s forum in Moodle.</p></form>`;wirePrint(el);
+ $('#xf',el).onsubmit=e=>{e.preventDefault();D.r=$('#xr',el).value;save();if(D.r.trim())mark(mid,i);$('#xs',el).textContent='Saved'};
+}
+
+/* ---------- dialogs ---------- */
+function openDlg(html){const d=$('#dlg');d.innerHTML=html;d.showModal();$$('[data-close]',d).forEach(b=>b.onclick=()=>d.close());return d}
+$('#setbtn').onclick=()=>{const s=S.set;const r=(n,v,l)=>`<label><input type="radio" name="${n}" value="${v}" ${(s[n]||'')==v?'checked':''}> ${l}</label>`;
+ const d=openDlg(`<form class="dlg" method="dialog"><div style="display:flex;justify-content:space-between"><h2 id="dlgt">Settings</h2><button class="iconbtn" data-close aria-label="Close">${ic('close')}</button></div>
+ <label class="row" for="snm">Your name, for printed forms</label><input id="snm" type="text" value="${esc(S.name||'')}" style="width:100%;font:inherit;padding:10px 12px;border:2px solid var(--line);border-radius:10px;background:var(--bg2);color:var(--ink);margin:6px 0 18px">
+ <fieldset style="border:0;padding:0;margin:0"><legend class="row">Text size</legend><div class="opts2">${r('fs','',' Standard')}${r('fs','1.15','Large')}${r('fs','1.3','Larger')}${r('fs','1.5','Largest')}</div></fieldset>
+ <fieldset style="border:0;padding:0;margin:0"><legend class="row">Colours</legend><div class="opts2">${r('theme','','Light')}${r('theme','dark','Dark')}${r('theme','contrast','High contrast')}</div></fieldset>
+ <fieldset style="border:0;padding:0;margin:0"><legend class="row">Reading</legend><div class="opts2">${r('spacing','','Normal spacing')}${r('spacing','wide','Wider spacing')}</div></fieldset>
+ <fieldset style="border:0;padding:0;margin:0"><legend class="row">Movement</legend><div class="opts2">${r('motion','','Normal')}${r('motion','reduce','Reduce movement')}</div></fieldset>
+ <hr style="border:0;border-top:1px solid var(--line);margin:8px 0 18px"><div class="row">Your progress</div><p style="margin:4px 0 12px;color:var(--ink2);font-size:.95rem">Progress is saved in this browser. To continue on another phone or laptop, save a progress file here and open it there.</p>
+ <div class="toolrow" style="margin:0"><button type="button" class="btn sm" id="exp">Save a progress file</button><label class="btn sm ghost" for="imp">Open a progress file</label><input type="file" id="imp" accept=".json,application/json" class="sr"><button type="button" class="btn sm ghost" id="rst">Start again</button></div>
+ <div class="toolrow"><button class="btn lime" data-close>Done</button></div></form>`);
+ $$('input[type=radio]',d).forEach(x=>x.onchange=()=>{S.set[x.name]=x.value;if(x.name==='fs')S.set.fs=x.value||1;save();applySettings()});
+ $('#snm',d).onchange=e=>{S.name=e.target.value.trim();save()};
+ $('#exp',d).onclick=()=>{const b=new Blob([JSON.stringify(S)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='leadership-academy-progress.json';a.click();say('Progress file saved')};
+ $('#imp',d).onchange=async e=>{try{const o=JSON.parse(await e.target.files[0].text());if(!o.steps)throw 0;S=o;S.data=S.data||{};S.set=S.set||{};save();applySettings();d.close();route();say('Progress loaded')}catch(x){alertMsg('That file is not a progress file from this App.')}};
+ $('#rst',d).onclick=()=>{if(confirm('Delete all your progress and answers on this device? This cannot be undone.')){const set=S.set;S={steps:{},data:{},set};save();d.close();route()}};
+};
+function alertMsg(t){openDlg(`<div class="dlg"><h2 id="dlgt">Sorry</h2><p>${esc(t)}</p><button class="btn" data-close>OK</button></div>`)}
+$('#helpbtn').onclick=()=>openDlg(`<div class="dlg"><div style="display:flex;justify-content:space-between"><h2 id="dlgt">How this App works</h2><button class="iconbtn" data-close aria-label="Close">${ic('close')}</button></div>
+ <div class="prose" style="font-size:1rem"><p>The App holds all the modules of the School Leadership Programme in one place. Each module takes you through the same steps:</p>
+ <ul><li><b>Watch and read:</b> a short video and the same content as text, for each lesson.</li><li><b>Check:</b> quick questions with feedback straight away.</li><li><b>Practise:</b> examples, and the Leadership Academy App.</li><li><b>Apply:</b> a form and a task in your own school. You can print any form, blank or filled in.</li><li><b>Reflect:</b> a private reflection and a short survey.</li></ul>
+ <p>The bar at the top shows your progress through the whole programme. Each module picture shows its own progress, and a tick when it is finished.</p>
+ <p><b>Make it work for you:</b> in Settings you can make the text larger, use dark or high-contrast colours, add spacing and reduce movement. Everything works with a keyboard and screen readers.</p>
+ <p>Your progress is saved on this device. Use Settings to move it to another device.</p></div><button class="btn lime" data-close>Got it</button></div>`);
+
+route().catch(e=>{$('#main').innerHTML='<p style="padding:40px">Sorry, the courses could not be loaded. Please check your connection and reload the page.</p>';console.error(e)});
+})();
