@@ -55,9 +55,9 @@ function buildExample(st,mid){
  });
  return readFields(wrap,st.fields);
 }
-function formButtons(){return `<button class="btn sm ghost" type="button" id="wordbtn">${ic('page')} ${L('Download as Word')}</button><button class="btn sm ghost" type="button" id="exbtn">${ic('star')} ${L('See an example')}</button>`}
+function formButtons(){return `<button class="btn sm ghost" type="button" id="wordbtn">${ic('page')} ${L('Download as Word')}</button><button class="btn sm ghost" type="button" id="exbtn">${ic('star')} ${L('See an example')}</button><a class="btn sm ghost" id="qcbtn" href="#/tools/quick">${ic('star')} ${L('Quick card')}</a>`}
 function wireForm(el,mid,i,st,D,rerender){
- const wb=$('#wordbtn',el),eb=$('#exbtn',el);
+ const wb=$('#wordbtn',el),eb=$('#exbtn',el),qb=$('#qcbtn',el);if(qb)qb.href='#/tools/quick/'+mid;
  if(wb)wb.onclick=()=>{const cur=Object.assign({},D,readFields(el,st.fields));wordFile(`${mid}_${st.title}`,`${mid} · ${st.title}`,formBody(st,cur))};
  if(eb)eb.onclick=()=>{
   const exD=buildExample(st,mid);
@@ -82,7 +82,22 @@ const TOOLS=[
  ['assess','gauge',['Self-assessment with results chart','التقييم الذاتي مع مخطط النتائج'],['Rate yourself against the 56 Ministry statements, see your results on a chart and send your strengths and priorities to your Growth plan.','قيّم نفسك على بيانات الوزارة الست والخمسين، وشاهد نتائجك في مخطط، وانقل نقاط قوتك وأولوياتك إلى خطة النمو.']],
  ['plan90','task',['My first 90 days','أيامي التسعون الأولى'],['A step-by-step plan for a new principal: the first week, then three months of listening, planning and acting.','خطة خطوة بخطوة للمدير الجديد: الأسبوع الأول ثم ثلاثة أشهر من الاستماع والتخطيط والتنفيذ.']],
  ['week','chat',['Weekly plan and meeting kit','الخطة الأسبوعية وأدوات الاجتماعات'],['A weekly plan, a meeting agenda, minutes with actions, and a decision log. Fill in, print or download.','خطة أسبوعية، وجدول أعمال الاجتماع، ومحضر مع الإجراءات، وسجل القرارات. املأ أو اطبع أو نزّل.']],
- ['forms','form',['My forms','نماذجي'],['All the forms you have filled in, in one place. Download any of them, or all of them together, as a Word file.','كل النماذج التي ملأتها في مكان واحد. نزّل أيًّا منها أو جميعها معًا في ملف Word.']]];
+ ['forms','form',['My forms','نماذجي'],['All the forms you have filled in, in one place. Download any of them, or all of them together, as a Word file.','كل النماذج التي ملأتها في مكان واحد. نزّل أيًّا منها أو جميعها معًا في ملف Word.']],
+['map','gauge',['Standards-to-evidence map','خريطة المعايير والأدلة'],['For each area of the Standards: what a visitor should see, which documents prove it, and which course module and form help you collect it.','لكل مجال من المعايير: ما ينبغي أن يراه الزائر، والوثائق التي تثبته، والوحدة والنموذج اللذان يساعدانك على جمعه.']],
+ ['evidence','check',['Evidence log','سجل الأدلة'],['A running record of the evidence you keep for each Standard through the year. Add a row each time, filter by Standard, print or download.','سجل متواصل للأدلة التي تحتفظ بها لكل معيار على مدار العام. أضف صفًا في كل مرة، وصفِّ حسب المعيار، واطبع أو نزّل.']],
+ ['levels','star',['Level cards','بطاقات المستويات'],['See Novice, Developing, Proficient and Expert for each area, choose where you are, and get actions to move up one level.','اطلع على مستويات مبتدئ وفي طور النمو ومتمكن وخبير لكل مجال، واختر موقعك، واحصل على إجراءات للانتقال مستوى واحدًا.']],
+ ['profile','page',['My school profile','ملف مدرستي'],['A one-page picture of your school: numbers, results, strengths, concerns and priorities.','صورة من صفحة واحدة لمدرستك: الأرقام والنتائج ونقاط القوة والمخاوف والأولويات.']],
+ ['calendar','task',['Leadership calendar for the year','التقويم القيادي للعام'],['Plan the whole school year on one page: fixed dates, visits, priorities and meetings.','خطط للعام الدراسي كله في صفحة واحدة: المواعيد الثابتة والزيارات والأولويات والاجتماعات.']],
+ ['walk','chat',['Learning walk form','نموذج الجولة التعليمية'],['A short, ungraded visit form to see learning in classrooms. No names; one strength and one question to share.','نموذج زيارة قصيرة غير مقيِّمة لمشاهدة التعلم في الصفوف. دون أسماء؛ نقطة قوة وسؤال واحد للمشاركة.']],
+ ['coaching','chat',['Coaching conversation guide','دليل المحادثة الإرشادية'],['A one-page guide with four steps and questions to ask, plus a record sheet for the agreed next step.','دليل من صفحة واحدة بأربع خطوات وأسئلة، مع ورقة تسجيل للخطوة التالية المتفق عليها.']],
+ ['results','gauge',['Learner results tracker','متتبع نتائج المتعلمين'],['Track the percentage of learners at the standard, by grade and subject and by term, and note the pattern.','تتبع نسبة المتعلمين الذين بلغوا المعيار حسب الصف والمادة والفصل، ودوّن النمط.']],
+ ['incident','help',['Incident and emergency log','سجل الحوادث والطوارئ'],['Record incidents as facts, with no learner names, and check your emergency readiness and drills.','سجّل الحوادث كوقائع دون أسماء متعلمين، وتحقق من جاهزيتك للطوارئ وتمارينها.']],
+ ['letters','page',['Template letters and notices','نماذج الرسائل والإشعارات'],['Six letters in Arabic and English: welcome, absence, invitation, notice, thank-you and priorities. Fill in the blanks, copy, print or download.','ست رسائل بالعربية والإنجليزية: ترحيب وغياب ودعوة وإشعار وشكر وأولويات. املأ الفراغات ثم انسخ أو اطبع أو نزّل.']],
+ ['induction','check',['Staff induction checklist','قائمة التهيئة للموظف الجديد'],['Before the first day, the first day, the first week and the first month for every new colleague.','قبل اليوم الأول واليوم الأول والأسبوع الأول والشهر الأول لكل زميل جديد.']],
+ ['quick','star',['Quick cards','البطاقات السريعة'],['A one-page card for each module: what you learn, questions to ask, evidence to keep, and the form and task.','بطاقة من صفحة واحدة لكل وحدة: ما تتعلمه والأسئلة التي تطرحها والأدلة التي تحتفظ بها والنموذج والمهمة.']],
+ ['glossary','help',['Short glossary','قاموس مصطلحات مختصر'],['The key terms of the course in English and Arabic, as agreed with the Arabic reviewer. Search and print.','المصطلحات الرئيسة للدورة بالعربية والإنجليزية كما اعتمدها المراجع. ابحث واطبع.']],
+ ['portfolio','form',['My portfolio','ملفي'],['Your self-assessment, forms, plans and evidence log in one print-ready file for your Master Mentor.','تقييمك الذاتي ونماذجك وخططك وسجل أدلتك في ملف واحد جاهز للطباعة للمرشد الخبير.']]
+];
 const MEET=['week','agenda','minutes','decisions'];
 function toolsHome(){
  document.title=L('Toolkit')+' · '+L('Leadership Academy courses');
@@ -236,13 +251,142 @@ function formsList(){
  focusTop();
 }
 
+/* ---------- Helpers for the new tools ---------- */
+const areaList=()=>{const o=[];TKD().standards.forEach(s=>s.areas.forEach(a=>o.push({s,a})));return o};
+const areaName=(a)=>ar()?a.ar:a.en;
+const stdName=(s)=>ar()?s.ar:s.en;
+function modInfo(id){const CAT=X.cat();for(const c of CAT.courses)for(const m of c.modules)if(m.id===id){const fi=m.steps.findIndex(st=>st.t==='form');return {c,m,fi}}return null}
+const modLink=id=>{const r=modInfo(id);if(!r)return '';return `<a href="#/m/${esc(id)}/0">${esc(id)}</a>${r.fi>=0?` · <a href="#/m/${esc(id)}/${r.fi}">${esc(r.m.steps[r.fi].title)}</a>`:''}`};
+const pageShell=(title,intro,body,opts={})=>{document.title=title+' · '+L('Leadership Academy courses');
+ main().innerHTML=`${crumbs(title)}${printHead(title)}<section class="tkpage ${opts.land?'tkland':''}"><div class="label noprint">${L('Toolkit')}</div><h1 class="serif" style="font-size:clamp(2rem,5vw,3rem);margin:6px 0 8px">${esc(title)}</h1>${intro?`<p class="noprint" style="max-width:66ch;color:var(--ink2)">${intro}</p>`:''}${body}</section>`;wirePrint(main());focusTop()};
+const stdOpts=(sel)=>TKD().standards.map(s=>`<option value="${s.code}" ${s.code===sel?'selected':''}>${L('Standard {0}',s.n)}: ${esc(stdName(s))}</option>`).join('');
+const areaOpts=(sel)=>TKD().standards.map(s=>`<optgroup label="${esc(L('Standard {0}',s.n))}: ${esc(stdName(s))}">${s.areas.map(a=>`<option value="${a.code}" ${a.code===sel?'selected':''}>${a.code} ${esc(areaName(a))}</option>`).join('')}</optgroup>`).join('');
+
+/* ---------- Standards-to-evidence map ---------- */
+function evMap(){
+ const D=TKD();const AM=D.areaModules||{};
+ const rows=D.standards.map(s=>`<h2 class="tkh">${L('Standard {0}',s.n)}: ${esc(stdName(s))}</h2><div class="tw"><table class="tktable evmap"><thead><tr><th scope="col">${L('Area')}</th><th scope="col">${L('What a visitor should see')}</th><th scope="col">${L('Documents that prove it')}</th><th scope="col" class="noprint">${L('Where to practise and collect it')}</th></tr></thead><tbody>${s.areas.map(a=>`<tr><th scope="row"><bdi dir="ltr">${a.code}</bdi> ${esc(areaName(a))}</th><td>${esc(gg(a,'rub')[2])}</td><td><ul>${gg(a,'ev').map(e=>`<li>${esc(e)}</li>`).join('')}</ul></td><td class="noprint">${(AM[a.code]||[]).map(m=>`<div>${modLink(m)}</div>`).join('')}</td></tr>`).join('')}</tbody></table></div>`).join('');
+ pageShell(L('Standards-to-evidence map'),L('For each area of the Standards: what a visitor would see in a proficient school, which documents prove it, and where in the course you practise it and find the form that collects it.'),`<div class="toolrow noprint"><button class="btn lime" data-tkprint>${ic('print')} ${L('Print')}</button><a class="btn sm ghost" href="#/tools/evidence">${L('Open my evidence log')}</a></div>${rows}`,{land:true});
+}
+
+/* ---------- Evidence log ---------- */
+const EV=()=>{const t=tk();t.ev=t.ev||[];return t.ev};
+function evidence(filter){
+ const D=TKD(),E=EV();const f=filter||'';
+ const code=a=>a?'S'+a.slice(0,1):'';
+ const idx=E.map((r,i)=>i).filter(i=>!f||code(E[i].a||'')===f);
+ const counts=D.standards.map(s=>`<li><b>${L('Standard {0}',s.n)}</b>: <bdi dir="ltr">${E.filter(r=>code(r.a||'')===s.code).length}</bdi></li>`).join('');
+ const rowHtml=i=>{const r=E[i];return `<tr data-i="${i}"><td><input type="date" data-f="d" value="${esc(r.d||'')}" aria-label="${L('Date')}"></td><td><select data-f="a" aria-label="${L('Area')}"><option value="">—</option>${areaOpts(r.a)}</select></td><td><textarea rows="2" data-f="w" aria-label="${L('What the evidence is')}">${esc(r.w||'')}</textarea></td><td><input type="text" data-f="k" value="${esc(r.k||'')}" aria-label="${L('Where it is kept')}"></td><td><input type="text" data-f="n" value="${esc(r.n||'')}" aria-label="${L('Note')}"></td><td class="noprint"><button class="btn sm ghost" data-del="${i}" aria-label="${L('Remove this row')}">${ic('close')}</button></td></tr>`};
+ pageShell(L('Evidence log'),L('Add a row each time you keep a piece of evidence: a minute, a visit note, a photo of a display, a survey result. Do not write names of learners. Your log is saved on this device.'),
+ `<div class="toolrow noprint"><label for="evf" class="l" style="margin:0 8px">${L('Show')}</label><select id="evf"><option value="">${L('All Standards')}</option>${stdOpts(f)}</select><button class="btn lime" id="evadd">${L('Add a row')}</button><button class="btn sm ghost" data-tkprint>${ic('print')} ${L('Print')}</button><button class="btn sm ghost" id="evword">${ic('page')} ${L('Download as Word')}</button></div>
+ <ul class="tkcount" style="display:flex;gap:18px;flex-wrap:wrap;list-style:none;padding:0">${counts}</ul>
+ <div class="tw"><table class="tpl evlog"><thead><tr><th scope="col">${L('Date')}</th><th scope="col">${L('Area')}</th><th scope="col">${L('What the evidence is')}</th><th scope="col">${L('Where it is kept')}</th><th scope="col">${L('Note')}</th><th class="noprint"></th></tr></thead><tbody>${idx.map(rowHtml).join('')||`<tr><td colspan="6" class="muted">${L('No evidence yet. Choose “Add a row”.')}</td></tr>`}</tbody></table></div><p class="muted noprint" id="evsv" role="status"></p>`);
+ const m=main();
+ m.addEventListener('input',e=>{const x=e.target,tr=x.closest('tr[data-i]');if(!tr||!x.dataset.f)return;E[+tr.dataset.i][x.dataset.f]=x.value;save();$('#evsv').textContent=L('Saved')});
+ $('#evf').onchange=e=>evidence(e.target.value);
+ $('#evadd').onclick=()=>{E.push({d:new Date().toISOString().slice(0,10),a:f?f.slice(1)+'.1':'',w:'',k:'',n:''});save();evidence(f)};
+ $$('[data-del]',m).forEach(b=>b.onclick=()=>{if(confirm(L('Remove this row?'))){E.splice(+b.dataset.del,1);save();evidence(f)}});
+ $('#evword').onclick=()=>wordFile(L('Evidence log'),L('Evidence log'),evWordBody());
+}
+function evWordBody(){const E=EV();const A=Object.fromEntries(areaList().map(x=>[x.a.code,x.a]));
+ return `<table><tr><th>${L('Date')}</th><th>${L('Area')}</th><th>${L('What the evidence is')}</th><th>${L('Where it is kept')}</th><th>${L('Note')}</th></tr>${E.length?E.map(r=>`<tr><td>${esc(r.d||'')}</td><td>${esc(r.a||'')} ${r.a&&A[r.a]?esc(areaName(A[r.a])):''}</td><td>${esc(r.w||'')}</td><td>${esc(r.k||'')}</td><td>${esc(r.n||'')}</td></tr>`).join(''):`<tr><td colspan="5">&nbsp;</td></tr>`}</table>`}
+
+/* ---------- Level cards ---------- */
+function levelCards(code){
+ const D=TKD();const all=areaList();const cur=all.find(x=>x.a.code===code)||all[0];const a=cur.a;
+ const lvn=i=>ar()?D.levels[i].ar:D.levels[i].en;const rub=gg(a,'rub');const act=gg(a,'act');
+ const LV=(tk().lv=tk().lv||{});const mine=LV[a.code];
+ const cards=rub.map((t,i)=>`<article class="card lvcard${mine===i?' mine':''}"><h3><span class="lvb lv${i+1}">${esc(lvn(i))}</span></h3><p>${esc(t)}</p><label class="ch noprint"><input type="radio" name="lvmine" value="${i}" ${mine===i?'checked':''}> <span>${L('This is where I am now')}</span></label></article>`).join('');
+ const next=mine!=null&&mine<3?`<section class="card"><h2 class="serif">${L('To move up one level')}: ${esc(lvn(mine+1))}</h2><p><b>${L('What it looks like')}</b>: ${esc(rub[mine+1])}</p><h3>${L('Try one of these actions this term')}</h3><ol>${act.map(x=>`<li>${esc(x)}</li>`).join('')}</ol><p class="muted">${L('Keep the evidence:')} ${esc(gg(a,'ev').slice(0,3).join('; '))}.</p></section>`:mine===3?`<p class="notice">${L('You are at the Expert level for this area. Share what works with another principal, and keep your evidence up to date.')}</p>`:`<p class="notice noprint">${L('Choose the card that best describes your school, and you will see how to move up one level.')}</p>`;
+ pageShell(L('Level cards'),L('Each area of the Standards has four levels. Read them, choose the one that fits your school today, and see what to do next.'),
+ `<div class="toolrow noprint"><label for="lva" class="l" style="margin:0 8px">${L('Area')}</label><select id="lva">${areaOpts(a.code)}</select><button class="btn sm ghost" data-tkprint>${ic('print')} ${L('Print')}</button></div>
+ <h2 class="tkh"><bdi dir="ltr">${a.code}</bdi> ${esc(areaName(a))}</h2><p>${esc(gg(a,'def'))}</p><div class="lvgrid">${cards}</div><div id="lvnext">${next}</div>`);
+ $('#lva').onchange=e=>go('/tools/levels/'+e.target.value);
+ $$('input[name=lvmine]',main()).forEach(r=>r.onchange=()=>{LV[a.code]=+r.value;save();levelCards(a.code)});
+}
+
+/* ---------- Template letters ---------- */
+function letters(id){
+ const D=TKD();const LT=D.letters||[];const t=LT.find(x=>x.id===id);
+ if(!t){pageShell(L('Template letters and notices'),L('Choose a letter, fill in the blanks, and copy, print or download it. Each letter is written in simple, polite language. Change anything you wish.'),`<div class="tkgrid">${LT.map(x=>`<a class="card tk" href="#/tools/letters/${x.id}"><span class="tkic">${ic('page')}</span><h2>${esc(pr(x.title))}</h2><span class="tkgo">${L('Open')} ${ic('right')}</span></a>`).join('')}</div>`);return}
+ const LTV=(tk().lt=tk().lt||{});const V=LTV[id]=LTV[id]||{};
+ const idx=ar()?2:1;
+ const fill=()=>(ar()?t.ar:t.en).replace(/\{\{(\w+)\}\}/g,(m,k)=>V[k]||'……………');
+ pageShell(pr(t.title),L('Fill in the blanks. The letter updates as you type. Names of learners should not appear in a letter that goes to many families. Your words are saved on this device.'),
+ `<div class="lettergrid"><form class="form noprint" id="lf" onsubmit="return false">${t.fields.map(f=>`<div class="fld"><label class="l" for="lf_${f[0]}">${esc(f[idx])}</label><input type="text" id="lf_${f[0]}" data-k="${f[0]}" value="${esc(V[f[0]]||'')}"></div>`).join('')}</form>
+ <div><div class="letterbox" id="lbox" dir="${ar()?'rtl':'ltr'}" lang="${ar()?'ar':'en'}">${esc(fill()).replace(/\n/g,'<br>')}</div>
+ <div class="toolrow noprint"><button class="btn lime" id="lcopy">${L('Copy the letter')}</button><button class="btn sm ghost" data-tkprint>${ic('print')} ${L('Print')}</button><button class="btn sm ghost" id="lword">${ic('page')} ${L('Download as Word')}</button><a class="btn sm ghost" href="#/tools/letters">${L('All letters')}</a></div>
+ <p class="noprint muted">${L('Tip: change the language of this page to see the letter in the other language.')}</p></div></div>`);
+ $('#lf').addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;V[k]=e.target.value;save();$('#lbox').innerHTML=esc(fill()).replace(/\n/g,'<br>')});
+ $('#lcopy').onclick=async()=>{try{await navigator.clipboard.writeText(fill());say(L('Copied.'))}catch(e){const r=document.createRange();r.selectNodeContents($('#lbox'));const s=getSelection();s.removeAllRanges();s.addRange(r);say(L('Press Ctrl+C to copy.'))}};
+ $('#lword').onclick=()=>wordFile(pr(t.title),pr(t.title),`<p>${esc(fill()).replace(/\n/g,'<br>')}</p>`);
+}
+
+/* ---------- Glossary ---------- */
+function glossary(){
+ const G=TKD().glossary||[];
+ pageShell(L('Short glossary'),L('The key terms of the course in English and Arabic. These are the terms agreed with the Arabic reviewer.'),
+ `<div class="toolrow noprint"><label for="gq" class="l" style="margin:0 8px">${L('Search')}</label><input type="search" id="gq" style="min-width:220px"><button class="btn sm ghost" data-tkprint>${ic('print')} ${L('Print')}</button></div>
+ <div class="tw"><table class="tktable" id="gt"><thead><tr><th scope="col" dir="ltr">English</th><th scope="col" dir="rtl">العربية</th></tr></thead><tbody>${G.map(g=>`<tr><td dir="ltr" lang="en">${esc(g[0])}</td><td dir="rtl" lang="ar">${esc(g[1])}</td></tr>`).join('')}</tbody></table></div>`);
+ $('#gq').oninput=e=>{const q=e.target.value.trim().toLowerCase();$$('#gt tbody tr').forEach(tr=>tr.hidden=!!q&&!tr.textContent.toLowerCase().includes(q))};
+}
+
+/* ---------- Quick cards ---------- */
+function areasOf(mid){const AM=TKD().areaModules||{};return areaList().filter(x=>(AM[x.a.code]||[]).includes(mid))}
+function quick(mid){
+ const CAT=X.cat();
+ if(!mid||!modInfo(mid)){
+  pageShell(L('Quick cards'),L('One page for each module. Choose a module, then print the card and keep it on your desk.'),CAT.courses.filter(c=>c.modules.length&&c.id!=='start').map(c=>`<h2 class="tkh">${esc(c.short)} · ${esc(c.title)}</h2><ul class="flist">${c.modules.map(m=>`<li><span><b>${esc(m.id)}</b> · ${esc(m.title)}</span><span class="acts"><a class="btn sm ghost" href="#/tools/quick/${esc(m.id)}">${L('Open')}</a></span></li>`).join('')}</ul>`).join(''));return}
+ const r=modInfo(mid),m=r.m;const A=areasOf(mid);
+ const lessons=m.steps.filter(s=>s.t==='page'&&/^(Lesson|الدرس)\s*\d/.test(s.title)).map(s=>s.title.replace(/^(Lesson|الدرس)\s*\d+\s*[:：]\s*/,''));
+ const task=m.steps.find(s=>s.t==='task');const form=m.steps[r.fi];
+ const a0=A[0];
+ const ids=CAT.courses.flatMap(c=>c.modules.map(x=>x.id)).filter(i=>i!=='START');const k=ids.indexOf(mid);
+ const body=`<article class="qcard card"><header><div class="label">${esc(r.c.short)} · ${esc(mid)}</div><h2 class="serif">${esc(m.title)}</h2></header>
+ ${a0?`<p class="qdef">${esc(gg(a0.a,'plain'))}</p>`:''}
+ <div class="two2"><div><h3>${L('What you learn')}</h3><ul>${lessons.map(x=>`<li>${esc(x)}</li>`).join('')||'<li>—</li>'}</ul></div>
+ <div><h3>${L('Ask yourself')}</h3><ul>${a0?gg(a0.a,'ask').slice(0,4).map(x=>`<li>${esc(x)}</li>`).join(''):'<li>—</li>'}</ul></div></div>
+ <div class="two2"><div><h3>${L('Evidence to keep')}</h3><ul>${a0?gg(a0.a,'ev').slice(0,4).map(x=>`<li>${esc(x)}</li>`).join(''):'<li>—</li>'}</ul></div>
+ <div><h3>${L('Try this first')}</h3><ul>${a0?gg(a0.a,'act').slice(0,2).map(x=>`<li>${esc(x)}</li>`).join(''):'<li>—</li>'}</ul></div></div>
+ <div class="qfoot"><p><b>${L('Form')}</b>: ${form?esc(form.title):'—'}</p><p><b>${L('School task')}</b>: ${task?esc(task.title):'—'}</p>${A.length?`<p><b>${L('Standards areas')}</b>: ${A.map(x=>`<bdi dir="ltr">${x.a.code}</bdi> ${esc(areaName(x.a))}`).join(' · ')}</p>`:''}</div></article>`;
+ pageShell(L('Quick card')+' · '+mid,'',`<div class="toolrow noprint"><button class="btn lime" data-tkprint>${ic('print')} ${L('Print this card')}</button><a class="btn sm ghost" href="#/tools/quick">${L('All cards')}</a>${k>0?`<a class="btn sm ghost" href="#/tools/quick/${ids[k-1]}">${ic('left')} ${esc(ids[k-1])}</a>`:''}${k<ids.length-1?`<a class="btn sm ghost" href="#/tools/quick/${ids[k+1]}">${esc(ids[k+1])} ${ic('right')}</a>`:''}<a class="btn sm ghost" href="#/m/${esc(mid)}/0">${L('Open the module')}</a></div>${body}`);
+}
+
+/* ---------- Portfolio ---------- */
+async function portfolio(){
+ const CAT=X.cat();const rows=[];
+ CAT.courses.forEach(c=>c.modules.forEach(m=>m.steps.forEach((st,i)=>{if(st.t==='form')rows.push({c,m,i,key:m.id+':'+i})})));
+ const filled=rows.filter(r=>formFilled(S().data[r.key]));const tpls=TKD().templates.filter(t=>Object.keys(tk().tpl[t.id]||{}).length);
+ const res=assessScores();const answered=res.reduce((a,r)=>a+r.ans,0);const E=EV();
+ pageShell(L('My portfolio'),L('Everything you have done in one file: your self-assessment, your filled-in forms, your plans and your evidence log. Print it, save it as PDF, or download it as Word, and give it to your Master Mentor.'),
+ `<div class="toolrow noprint"><button class="btn lime" id="pfp">${ic('print')} ${L('Print or save as PDF')}</button><button class="btn sm ghost" id="pfw">${ic('page')} ${L('Download as Word')}</button></div>
+ <ul class="tkcount" style="list-style:none;padding:0"><li>${L('Self-assessment')}: <bdi dir="ltr">${answered}/56</bdi></li><li>${L('Filled-in forms')}: <bdi dir="ltr">${filled.length}/${rows.length}</bdi></li><li>${L('Plans and tools')}: <bdi dir="ltr">${tpls.length}</bdi></li><li>${L('Evidence rows')}: <bdi dir="ltr">${E.length}</bdi></li></ul><div id="pfbody"><p class="muted">${L('Loading…')}</p></div>`);
+ let html='',word='';
+ const lvn=i=>ar()?TKD().levels[i-1].ar:TKD().levels[i-1].en;
+ if(answered>=8){const tb=`<table><tr><th>${L('The Standard')}</th><th>${L('Average')}</th><th>${L('Level')}</th></tr>${res.map(r=>`<tr><td>${L('Standard {0}',r.s.n)}: ${esc(stdName(r.s))}</td><td>${r.mean==null?'—':`<bdi dir="ltr">${r.mean.toFixed(1)} / 4</bdi>`}</td><td>${r.mean==null?'—':esc(lvn(band(r.mean)))}</td></tr>`).join('')}</table>`;
+  html+=`<section class="pfsec"><h2 class="tkh">${L('Self-assessment results')}</h2><div class="tw">${tb.replace('<table>','<table class="tktable">')}</div></section>`;word+=`<h2>${L('Self-assessment results')}</h2>${tb}`}
+ for(const r of filled){const M=await X.loadMod(r.m.id);const st=M.steps[r.i];const b=formBody(st,S().data[r.key]);html+=`<section class="pfsec"><h2 class="tkh">${esc(r.m.id)} · ${esc(st.title)}</h2>${b}</section>`;word+=`<h2 style="page-break-before:always">${esc(r.m.id)} · ${esc(st.title)}</h2>${b}`}
+ for(const t of tpls){const b=tplWordBody(t,tk().tpl[t.id]);html+=`<section class="pfsec"><h2 class="tkh">${esc(pr(t.title))}</h2>${b}</section>`;word+=`<h2 style="page-break-before:always">${esc(pr(t.title))}</h2>${b}`}
+ if(E.length){const b=evWordBody();html+=`<section class="pfsec"><h2 class="tkh">${L('Evidence log')}</h2>${b}</section>`;word+=`<h2 style="page-break-before:always">${L('Evidence log')}</h2>${b}`}
+ $('#pfbody').innerHTML=html||`<p class="notice">${L('Nothing to show yet. Fill in a form or the self-assessment first.')}</p>`;
+ $('#pfp').onclick=()=>window.print();$('#pfw').onclick=()=>wordFile(L('My portfolio'),L('My portfolio'),word||'<p>&nbsp;</p>');
+}
+
 function page(p,q){
  if(!window.WLS_TKD){main().innerHTML=`<p style="padding:40px">${L('Sorry, the toolkit could not be loaded. Please reload the page.')}</p>`;return}
  if(!p)return toolsHome();
  if(p==='glance')return glance(q);
  if(p==='assess')return assess();
  if(p==='forms')return formsList();
+ if(p==='map')return evMap();
+ if(p==='evidence')return evidence();
+ if(p==='levels')return levelCards(q);
+ if(p==='letters')return letters(q);
+ if(p==='glossary')return glossary();
+ if(p==='quick')return quick(q);
+ if(p==='portfolio')return portfolio();
  return template(p);
 }
-return {page,formButtons,wireForm,toolsHome};
+const fallbackRubric=mid=>{const R=(window.WLS_TKD&&window.WLS_TKD.rubrics||{})[mid];return R?(ar()?R.ar:R.en):null};
+return {page,formButtons,wireForm,toolsHome,fallbackRubric};
 };

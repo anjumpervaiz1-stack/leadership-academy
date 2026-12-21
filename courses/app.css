@@ -350,3 +350,17 @@ html[lang=ar] .hero h1{font-size:clamp(2.2rem,5vw,3.8rem)}
  .tkpage textarea,.tkpage input[type=text]{border:0;border-bottom:1px solid #000;border-radius:0;background:#fff}
  .tkres{break-inside:avoid;border:0;padding:0}.asb{break-inside:avoid}.tpl th,.tpl td{border-color:#000}.tabs,.tkband{display:none!important}
 }
+
+/* Toolkit batch 2 */
+.lvgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:14px 0}
+.lvcard.mine{outline:3px solid var(--lime,#9ad000);outline-offset:2px}
+.lvcard p{margin:8px 0 12px}
+.lettergrid{display:grid;grid-template-columns:minmax(240px,340px) 1fr;gap:24px;align-items:start}
+.letterbox{background:#fff;color:#111;border:1px solid var(--line,#ccc);border-radius:10px;padding:28px 30px;line-height:1.8;font-size:1.05rem;min-height:300px}
+@media(max-width:800px){.lettergrid{grid-template-columns:1fr}}
+.evlog td{vertical-align:top}.evlog input,.evlog select,.evlog textarea{width:100%;min-width:90px;box-sizing:border-box}
+.evmap td ul{margin:0;padding-inline-start:18px}
+.qcard{max-width:820px;padding:26px 30px}.qcard h3{margin:12px 0 4px;font-size:1rem}.qcard ul{margin:0;padding-inline-start:20px}
+.qcard .qdef{font-size:1.05rem;margin:6px 0 10px}.qfoot{border-top:2px solid var(--line,#ccc);margin-top:14px;padding-top:8px}.qfoot p{margin:4px 0}
+.pfsec{margin:0 0 18px;break-inside:auto}.pfsec h2{break-after:avoid}
+@media print{.pfsec{page-break-before:always}.pfsec:first-child{page-break-before:auto}.qcard{box-shadow:none;border:1px solid #999;max-width:none}.letterbox{border:0;padding:0}.lettergrid{display:block}.evlog input,.evlog select,.evlog textarea{border:0;background:none;resize:none}.evmap{font-size:9.5pt}}
