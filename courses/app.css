@@ -263,3 +263,37 @@ dialog::backdrop{background:rgba(11,10,6,.55)}
 .vtx summary{cursor:pointer;padding:14px 18px;font-weight:600;list-style-position:inside}
 .vtx .prose{padding:0 18px 8px}
 @media print{.vtx .prose{display:block}}
+
+/* ---------- Arabic (right to left) ---------- */
+@font-face{font-family:'Plex Arabic';font-weight:400;font-display:swap;src:url(fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Plex Arabic';font-weight:500;font-display:swap;src:url(fonts/ibm-plex-sans-arabic-arabic-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Plex Arabic';font-weight:600;font-display:swap;src:url(fonts/ibm-plex-sans-arabic-arabic-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Plex Arabic';font-weight:700;font-display:swap;src:url(fonts/ibm-plex-sans-arabic-arabic-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Naskh';font-weight:500;font-display:swap;src:url(fonts/noto-naskh-arabic-arabic-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Naskh';font-weight:600;font-display:swap;src:url(fonts/noto-naskh-arabic-arabic-600-normal.woff2) format('woff2')}
+html[lang=ar]{--sans:'Plex Arabic','Inter',system-ui,sans-serif;--serif:'Naskh','Instrument Serif',serif;--mono:'Plex Arabic',ui-monospace,monospace}
+html[lang=ar] body{letter-spacing:0;line-height:1.75}
+html[lang=ar] .label,html[lang=ar] .lbl{letter-spacing:0;text-transform:none;font-weight:600;font-size:.82rem}
+html[lang=ar] h1,html[lang=ar] h2,html[lang=ar] h3,html[lang=ar] .serif{font-weight:600;letter-spacing:0;line-height:1.35}
+html[lang=ar] .hero h1{font-size:clamp(2.2rem,5vw,3.8rem)}
+[dir=rtl] .dirflip{transform:scaleX(-1)}
+[dir=rtl] .skip{left:auto;right:-999px}[dir=rtl] .skip:focus{right:12px}
+[dir=rtl] .top .prog{margin-left:0;margin-right:auto}
+[dir=rtl] .prog .pct{text-align:left}
+[dir=rtl] .thumb .done{right:auto;left:10px}
+[dir=rtl] .prose th{text-align:right}
+[dir=rtl] .navbar .nx{text-align:left}
+[dir=rtl] .q legend{float:right}
+[dir=rtl] .fb{border-left:0;border-right:5px solid}
+[dir=rtl] .saved{margin-left:0;margin-right:10px}
+[dir=rtl] .prose .note{border-left:0;border-right:5px solid var(--olive);border-radius:10px 0 0 10px}
+[dir=rtl] .prose h4.note{padding:2px 12px 2px 0}
+[dir=rtl] .growth .key i{margin-right:0;margin-left:6px}
+@media (max-width:980px){[dir=rtl] .side{left:auto;right:0;transform:translateX(105%)}[dir=rtl] .side.open{transform:none}}
+/* English text inside Arabic pages (codes, names) keeps its own direction */
+[dir=rtl] .code,[dir=rtl] bdi{unicode-bidi:isolate}
+.langbtn{font:600 .95rem var(--sans);border:1.5px solid var(--ink);background:transparent;color:var(--ink);border-radius:8px;padding:7px 12px;cursor:pointer;min-height:40px;white-space:nowrap}
+.langbtn[lang=ar]{font-family:'Plex Arabic',sans-serif}
+.langbtn[lang=en]{font-family:'Inter',sans-serif}
+.langbtn:hover{background:var(--ink);color:var(--bg)}
+@media print{.langbtn{display:none}}
