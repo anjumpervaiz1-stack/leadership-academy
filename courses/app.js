@@ -70,6 +70,7 @@ async function route(){
  if(!S.seen&&h[0]!=='m'){return welcome()}
  if(h[0]==='course')return coursePage(h[1]);
  if(h[0]==='m')return player(h[1],+(h[2]||0));
+ if(h[0]==='tools'&&TK)return TK.page(h[1],h[2]);
  return home();
 }
 addEventListener('hashchange',route);
@@ -112,9 +113,10 @@ function home(){
   <div class="label">${L('School Leadership Programme · Kuwait')}</div>
   <h1 id="ht">${L('From Standards to Practice')}</h1>
   <p>${L('Seven courses and thirty-nine modules built on Kuwait’s School Leadership Standards. Learn, reflect, apply it in your own school, and keep growing.')}</p>
-  <div class="acts">${lp?`<a class="btn lime" href="#/m/${lp.m.id}/${lp.i}">${ic('play')} ${L('Continue: {0}',esc(lp.m.id))}</a>`:`<a class="btn lime" href="#/m/${CAT.courses[0].modules[0].id}/0">${ic('play')} ${L('Start here')}</a>`}<button class="btn cream" id="introbtn">${ic('video')} ${L('Watch the introduction')}</button></div>
+  <div class="acts">${lp?`<a class="btn lime" href="#/m/${lp.m.id}/${lp.i}">${ic('play')} ${L('Continue: {0}',esc(lp.m.id))}</a>`:`<a class="btn lime" href="#/m/${CAT.courses[0].modules[0].id}/0">${ic('play')} ${L('Start here')}</a>`}<button class="btn cream" id="introbtn">${ic('video')} ${L('Watch the introduction')}</button>${TK?`<a class="btn cream" href="#/tools">${ic('task')} ${L('Toolkit')}</a>`:''}</div>
  </div><div>${introVideo()}</div></div></section>
  <section class="card offcard" aria-label="${L('Use without internet')}" id="offhome"></section>
+ ${TK?`<section class="card tkband" aria-label="${L('Toolkit')}"><div><div class="label">${L('Toolkit')}</div><h2>${L('Tools for your school')}</h2><p>${L('Standards at a glance, a self-assessment with a results chart, your first 90 days, a weekly plan and meeting kit, and all your forms in one place.')}</p></div><a class="btn lime" href="#/tools">${L('Open the toolkit')} ${ic('right')}</a></section>`:''}
  <section class="summary" aria-label="${L('Your progress')}">
   <div class="card sumcard"><div class="label">${L('Your progress')}</div><h2>${L('{0} of {1} modules completed',t.md,t.mods)}</h2>
    <div class="bigbar" role="progressbar" aria-label="${L('All courses')}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(t.pct*100)}"><i style="width:${P(t.pct)}"></i></div><div style="font-size:.95rem;color:var(--ink2)">${L('{0} of all the steps in the programme',P(t.pct))}</div>
@@ -279,8 +281,9 @@ function renderForm(mid,i,st,el){
  el.innerHTML=`<div class="prose" style="margin-bottom:14px">${cleanHTML(st.intro||'')}</div>
  <p class="notice noprint">${L('Fill in the form here and press <b>Save</b>. Your answers stay on this device. Use <b>Print</b> to print it or save it as a PDF for your mentor. You can also print it blank and fill it in by hand.')}</p>
  <form class="form" id="ff" style="margin-top:20px">${st.fields.map((f,k)=>fieldHTML(f,k,D[k])).join('')}
- <div class="toolrow"><button class="btn lime" type="submit">${ic('check')} ${L('Save')}</button>${printBtn(L('Print my form'))}<button class="btn sm ghost" type="button" id="blank">${ic('print')} ${L('Print a blank copy')}</button><span class="saved" id="sv" role="status"></span></div></form>`;wirePrint(el);
+ <div class="toolrow"><button class="btn lime" type="submit">${ic('check')} ${L('Save')}</button>${printBtn(L('Print my form'))}<button class="btn sm ghost" type="button" id="blank">${ic('print')} ${L('Print a blank copy')}</button>${TK?TK.formButtons():''}<span class="saved" id="sv" role="status"></span></div></form>`;wirePrint(el);
  const reapply=formRules(el,st.fields);
+ if(TK)TK.wireForm(el,mid,i,st,D,()=>renderForm(mid,i,st,el));
  $('#ff',el).onsubmit=e=>{e.preventDefault();Object.assign(D,readFields(el,st.fields));save();const filled=Object.values(D).filter(v=>Array.isArray(v)?v.length:String(v).trim()).length;if(filled)mark(mid,i);$('#sv',el).textContent=L('Saved {0}',new Date().toLocaleTimeString(DL(), {hour:'2-digit',minute:'2-digit'}))};
  $('#blank',el).onclick=()=>{const f=$('#ff',el).cloneNode(true);$$('label.ch',f).forEach(l=>l.hidden=false);$$('.depnote',f).forEach(n=>n.hidden=true);$$('input[type=radio],input[type=checkbox]',f).forEach(x=>x.checked=false);$$('input[type=text],input[type=date]',f).forEach(x=>x.value='');$$('textarea',f).forEach(x=>{x.textContent='';x.style.height='9em'});const keep=$('#ff',el);keep.replaceWith(f);window.print();f.replaceWith(keep)};
 }
@@ -360,6 +363,7 @@ $('#helpbtn').onclick=()=>openDlg(`<div class="dlg"><div style="display:flex;jus
 function alertMsg(t){openDlg(`<div class="dlg"><h2 id="dlgt">${L('Sorry')}</h2><p>${esc(t)}</p><button class="btn" data-close>${L('OK')}</button></div>`)}
 /* Switch language and stay on the same page and step */
 function switchLang(){LANG=LANG==='ar'?'en':'ar';S.set.lang=LANG;save();applyLang();CAT=null;shell();route().then(()=>say(LANG==='ar'?'تم التحويل إلى العربية':'Switched to English'))}
+const TK=window.WLS_TOOLKIT?window.WLS_TOOLKIT({$,$$,esc,L,ic,save,go,say,openDlg,alertMsg,fieldHTML,formRules,readFields,pickR,pickC,S:()=>S,lang:()=>LANG,cat:()=>CAT,loadMod}):null;
 shell();
 
 route().catch(e=>{$('#main').innerHTML=`<p style="padding:40px">${L('Sorry, the courses could not be loaded. Please check your connection and reload the page.')}</p>`;console.error(e)});
