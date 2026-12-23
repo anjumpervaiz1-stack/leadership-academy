@@ -43,6 +43,15 @@ h1,h2,h3{margin:0;line-height:1.1}
 .iconbtn:hover{background:var(--sand)}
 svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 
+/* link back to the website's main page */
+.tomain{background:var(--dark);color:var(--on-dark)}
+.tomain a{display:flex;align-items:center;gap:8px;max-width:1400px;margin:0 auto;padding:0 20px;min-height:44px;color:inherit;font-weight:600;font-size:.95rem;text-decoration:none}
+.tomain a:hover{text-decoration:underline}
+.tomain a:focus-visible{outline:3px solid currentColor;outline-offset:-4px}
+[dir=rtl] .tomain .arr{display:inline-block;transform:scaleX(-1)}
+@media (max-width:520px){.tomain a{padding:0 12px}}
+@media print{.tomain{display:none}}
+
 /* top bar */
 .top{position:sticky;top:0;z-index:30;background:var(--bg);border-bottom:1px solid var(--line)}
 .top .in{max-width:1400px;margin:0 auto;display:flex;align-items:center;gap:14px;padding:8px 20px;min-height:64px}

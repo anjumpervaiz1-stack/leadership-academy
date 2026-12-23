@@ -639,13 +639,18 @@ label.btn{cursor:pointer}
 .sitefoot .visits{flex-basis:100%;text-align:center;font-size:.85rem}
 .sitefoot .visits b{font-weight:600;color:var(--ink,inherit)}
 html[lang=ar] .sitefoot .vc-en,html:not([lang=ar]) .sitefoot .vc-ar{display:none}
+.tomain{background:#0A5C7A;color:#fff}.tomain a{display:inline-flex;align-items:center;gap:8px;min-height:44px;color:inherit;font-weight:600;font-size:.95rem;text-decoration:none}.tomain a:hover{text-decoration:underline}.tomain a:focus-visible{outline:3px solid currentColor;outline-offset:-4px}
+[dir=rtl] .tomain .arr{display:inline-block;transform:scaleX(-1)}
+html[lang=ar] .t-en,html:not([lang=ar]) .t-ar{display:none}
+@media print{.tomain{display:none}}
 .wlsback{color:var(--sea);font-weight:600;text-decoration:none}.wlsback:hover{text-decoration:underline}
 [dir=rtl] .wlsback .arr{display:inline-block;transform:scaleX(-1)}
 </style>
 
+<div class="tomain"><div class="wrap"><a href="https://academy.worldls.com.au/"><span aria-hidden="true" class="arr">←</span> <span class="t-en" data-notr>Leadership Academy main page</span><span class="t-ar" data-notr lang="ar">الصفحة الرئيسية لأكاديمية القيادة</span></a></div></div>
 <div class="topbar" id="topbar"></div>
 <div class="wrap"><main id="app" tabindex="-1"></main></div>
-<footer class="sitefoot"><div class="wrap"><a class="wlsback" href="https://worldls.com.au/"><span aria-hidden="true" class="arr">←</span> Back to World Learning Services</a><span class="muted">worldls.com.au · Leadership Academy</span><span class="visits muted" id="visits" hidden><span class="vc-en">Visitors since 22 October 2026: </span><span class="vc-ar" lang="ar">عدد الزوار منذ 22 أكتوبر 2026: </span><b class="tnum" dir="ltr" id="vcn"></b></span></div></footer>
+<footer class="sitefoot"><div class="wrap"><a class="wlsback" href="https://worldls.com.au/"><span aria-hidden="true" class="arr">←</span> <span class="t-en" data-notr>Back to World Learning Services</span><span class="t-ar" data-notr lang="ar">العودة إلى World Learning Services</span></a><span class="muted"><span class="t-en" data-notr>worldls.com.au · Leadership Academy</span><span class="t-ar" data-notr lang="ar">worldls.com.au · أكاديمية القيادة</span></span><span class="visits muted" id="visits" hidden><span class="vc-en">Visitors since 22 October 2026: </span><span class="vc-ar" lang="ar">عدد الزوار منذ 22 أكتوبر 2026: </span><b class="tnum" dir="ltr" id="vcn"></b></span></div></footer>
 <script>/* Visitor count from GoatCounter, shown from a starting number of 250 */
 (function(){var BASE=250;try{fetch("https://anjum.goatcounter.com/counter/TOTAL.json").then(function(r){return r.ok?r.json():null}).then(function(d){if(!d)return;var n=parseInt(String(d.count).replace(/[^0-9]/g,""),10);if(isNaN(n))return;document.getElementById("vcn").textContent=(n+BASE).toLocaleString("en");document.getElementById("visits").hidden=false}).catch(function(){})}catch(e){}})();</script>
 <canvas id="confetti" hidden></canvas>

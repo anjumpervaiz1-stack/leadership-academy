@@ -50,6 +50,7 @@ function refreshProgress(){if(!CAT)return;const t=totals();const b=$('#topbar i'
 
 /* ---------- shell ---------- */
 function shell(){document.body.innerHTML=`<a class="skip" href="#main">${L('Skip to content')}</a>
+<nav class="tomain" aria-label="${L('Leadership Academy website')}"><a href="https://academy.worldls.com.au/"><span class="arr" aria-hidden="true">←</span> ${L('Leadership Academy main page')}</a></nav>
 <header class="top"><div class="in">
  <a class="brand" href="#/home" aria-label="${L('School Leadership Academy courses, home')}"><img src="img/wls.png" alt=""><span><b>${L('Leadership Academy')}</b><small class="label">${L('Courses for Kuwait’s school leaders')}</small></span></a>
  <div class="prog" title="${L('Your overall progress')}"><span class="label lbl">${L('Progress')}</span><div class="bar" id="topbar" role="progressbar" aria-label="${L('Overall progress')}" aria-valuemin="0" aria-valuemax="100"><i style="width:0"></i></div><span class="pct" id="toppct">0%</span></div>
