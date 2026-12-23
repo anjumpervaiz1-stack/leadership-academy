@@ -5,7 +5,7 @@
 <script src="access.js"></script>
 <script>
 /* Old links (for example from Moodle: /?area=4.1&step=1 or /?sa=S1) open the Standards App, which now lives in /app/ */
-(function(){var q=location.search,h=location.hash;if(q||(h&&h.length>1))location.replace('app/'+q+h)})();
+(function(){var q=location.search,h=location.hash;if(/[?&](area|sa)=/.test(q)||/^#\/?sync=/.test(h))location.replace('app/'+q+h)})();
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Leadership Academy · School Leadership Programme, Kuwait</title>
