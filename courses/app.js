@@ -311,16 +311,16 @@ let instEvt=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();i
 if(WEB&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 const OFF={busy:false,done:0,total:0,bytes:0,all:0};
 async function mediaList(){const M=await loadData('data/media.json',()=>window.WLS_MEDIA);return M.filter(m=>!m.l||m.l===LANG)}
-async function offlineStatus(){if(!WEB||!('caches' in window))return {web:false};const L=await mediaList();const c=await caches.open('wls-media-v1');const keys=new Set((await c.keys()).map(r=>new URL(r.url).pathname));
+async function offlineStatus(){if(!WEB||!('caches' in window))return {web:false};const L=await mediaList();const c=await caches.open('wls-media-v2');const keys=new Set((await c.keys()).map(r=>new URL(r.url).pathname));
  const base=new URL('.',location.href).pathname;let have=0,hb=0,all=0;for(const m of L){all+=m.b;if(keys.has(base+m.u)){have++;hb+=m.b}}return {web:true,have,n:L.length,hb,all}}
 const MB=b=>L('{0} MB',Math.round(b/1048576));
 async function downloadOffline(onp){if(OFF.busy)return;OFF.busy=true;try{
  if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
- const L=await mediaList();const c=await caches.open('wls-media-v1');const base=new URL('.',location.href).pathname;const keys=new Set((await c.keys()).map(r=>new URL(r.url).pathname));
+ const L=await mediaList();const c=await caches.open('wls-media-v2');const base=new URL('.',location.href).pathname;const keys=new Set((await c.keys()).map(r=>new URL(r.url).pathname));
  const todo=L.filter(m=>!keys.has(base+m.u));OFF.total=L.length;OFF.done=L.length-todo.length;OFF.all=L.reduce((a,m)=>a+m.b,0);OFF.bytes=L.filter(m=>keys.has(base+m.u)).reduce((a,m)=>a+m.b,0);onp&&onp();
  let i=0,fail=0;await Promise.all([0,1,2].map(async()=>{while(i<todo.length){const m=todo[i++];try{const r=await fetch(m.u,{cache:'no-store'});if(!r.ok)throw 0;await c.put(m.u,r);OFF.done++;OFF.bytes+=m.b}catch(e){fail++}onp&&onp()}}));
  return fail}finally{OFF.busy=false}}
-async function removeOffline(){await caches.delete('wls-media-v1')}
+async function removeOffline(){await caches.delete('wls-media-v2')}
 function offlinePanel(el,compact){
  const draw=async()=>{if(!WEB){el.innerHTML=`<p style="margin:0;color:var(--ink2)">${L('You are using the copy saved in a folder. To use it on a phone without internet, open <b>academy.worldls.com.au/courses</b> on the phone and download it from there.')}</p>`;return}
   const st=await offlineStatus();const ready=st.have===st.n;
