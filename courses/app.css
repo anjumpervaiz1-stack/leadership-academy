@@ -59,6 +59,10 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke
 .brand img{height:36px;background:#fff;border-radius:6px;padding:3px 5px}
 .brand b{font:400 1.45rem/1 var(--serif);white-space:nowrap}
 .brand small{display:block}
+.brand a{color:inherit;text-decoration:none;min-height:44px;display:flex;border-radius:6px}
+.brand .wlslogo{align-items:center;flex:none}
+.brand .acname{flex-direction:column;justify-content:center;min-width:0}
+.brand .acname:hover b{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
 .top .prog{flex:1;display:flex;align-items:center;gap:12px;max-width:420px;margin-left:auto}
 .bar{flex:1;height:10px;background:var(--sand);border-radius:99px;overflow:hidden}
 .bar>i{display:block;height:100%;background:var(--ink);border-radius:99px;transition:width .4s}
@@ -253,7 +257,7 @@ dialog::backdrop{background:rgba(11,10,6,.55)}
 .growth .key i.a{background:var(--ink)}
 @media print{.growth{break-inside:avoid}}
 #main:focus{outline:none}
-@media (max-width:520px){.brand>span{display:none}.top .in{gap:8px;padding:8px 12px}.top .prog{min-width:0}}
+@media (max-width:520px){.brand .acname{display:none}.top .in{gap:8px;padding:8px 12px}.top .prog{min-width:0}}
 @media print{.fld,.q,.growth,fieldset{break-inside:avoid}.fld .l,legend{break-after:avoid}}
 
 .offcard{max-width:1400px;margin:22px auto 0;padding:18px 22px}
