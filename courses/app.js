@@ -364,7 +364,13 @@ $('#helpbtn').onclick=()=>openDlg(`<div class="dlg"><div style="display:flex;jus
 }
 function alertMsg(t){openDlg(`<div class="dlg"><h2 id="dlgt">${L('Sorry')}</h2><p>${esc(t)}</p><button class="btn" data-close>${L('OK')}</button></div>`)}
 /* Switch language and stay on the same page and step */
-function switchLang(){LANG=LANG==='ar'?'en':'ar';S.set.lang=LANG;save();applyLang();CAT=null;shell();route().then(()=>say(LANG==='ar'?'تم التحويل إلى العربية':'Switched to English'))}
+const vidKey=v=>((v.currentSrc||v.src).split('/').pop()||'').replace(/\.mp4.*$/,'').replace(/_r2$/,'');
+function keepPlace(){const v=$('#main video');if(!v||!v.currentTime)return ()=>{};
+ const o={k:vidKey(v),t:v.currentTime,d:v.duration,play:!v.paused&&!v.ended,rate:v.playbackRate,vol:v.volume,mute:v.muted,cc:v.textTracks[0]?v.textTracks[0].mode:null,ar:LANG==='ar'};
+ return ()=>{const n=$('#main video');if(!n)return;const f=()=>{if(vidKey(n)!==o.k)return;n.playbackRate=o.rate;n.volume=o.vol;n.muted=o.mute;if(o.cc&&n.textTracks[0])n.textTracks[0].mode=o.cc;
+  if(window.WLS_AT)n.currentTime=WLS_AT(window.WLS_SYNC[o.k],o.ar,o.t,o.d,n.duration);if(o.play)n.play().catch(()=>{})};
+  if(n.readyState>0)f();else{n.addEventListener('loadedmetadata',f,{once:true});n.load()}}}
+function switchLang(){const back=keepPlace();LANG=LANG==='ar'?'en':'ar';S.set.lang=LANG;save();applyLang();CAT=null;shell();route().then(()=>{back()}).then(()=>say(LANG==='ar'?'تم التحويل إلى العربية':'Switched to English'))}
 const TK=window.WLS_TOOLKIT?window.WLS_TOOLKIT({$,$$,esc,L,ic,save,go,say,openDlg,alertMsg,fieldHTML,formRules,readFields,pickR,pickC,S:()=>S,lang:()=>LANG,cat:()=>CAT,loadMod}):null;
 shell();
 
