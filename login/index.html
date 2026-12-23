@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Password needed · Leadership Academy</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#16140C">
+<link rel="icon" href="../courses/img/icon-192.png">
+<script src="../access.js"></script>
+<style>
+@font-face{font-family:Inter;font-weight:400;font-display:swap;src:url(../courses/fonts/inter-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:Inter;font-weight:500;font-display:swap;src:url(../courses/fonts/inter-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:Inter;font-weight:600;font-display:swap;src:url(../courses/fonts/inter-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Instrument Serif';font-weight:400;font-display:swap;src:url(../courses/fonts/instrument-serif-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Instrument Serif';font-weight:400;font-display:swap;unicode-range:U+0030-0039;size-adjust:88%;src:url(../courses/fonts/playfair-digits.woff2) format('woff2')}
+@font-face{font-family:'Plex Mono';font-weight:500;font-display:swap;src:url(../courses/fonts/ibm-plex-mono-latin-500-normal.woff2) format('woff2')}
+:root{--bg:#F7EBDE;--bg2:#FEFAF2;--bg3:#F9EFE3;--sand:#E4D5C3;--line:#D2C2B2;--ink:#16140C;--ink2:#52463A;--mute:#6B6150;--lime:#DCFF00;--olive:#4F5C00;
+ --serif:'Instrument Serif',Georgia,serif;--sans:Inter,system-ui,-apple-system,'Segoe UI',sans-serif;--mono:'Plex Mono',ui-monospace,monospace}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.6 var(--sans);letter-spacing:.01em}
+a{color:inherit}
+:focus-visible{outline:3px solid #2B6CB0;outline-offset:3px;border-radius:6px}
+.skip{position:absolute;left:-999px;top:8px;background:var(--ink);color:#fff;padding:10px 16px;border-radius:8px;z-index:9}
+.skip:focus{left:8px}
+.label{font:500 12px/1.4 var(--mono);letter-spacing:.16em;text-transform:uppercase}
+.wrap{max-width:1280px;margin:0 auto;padding:0 24px}
+/* top bar */
+.top{border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:14px;min-height:68px}
+.brand{display:flex;align-items:center;gap:12px}.brand a{display:flex;align-items:center;min-height:44px;color:inherit;text-decoration:none}.brand a:hover b{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+.brand img{height:38px;background:#fff;border-radius:6px;padding:3px 5px}
+.brand b{font:400 1.5rem/1 var(--serif)}
+.top nav{margin-left:auto;display:flex;gap:22px;font-size:.95rem}
+.top nav a{text-decoration:none;color:var(--ink2)}
+.top nav a:hover{color:var(--ink);text-decoration:underline}
+@media (max-width:640px){.top nav{display:none}}
+/* hero */
+.hero{background:var(--ink);color:#F7EBDE;border-radius:0 0 28px 28px}
+.hero .wrap{padding-top:64px;padding-bottom:70px;display:grid;grid-template-columns:1.15fr 1fr;gap:56px;align-items:center}
+.hero .label{color:#CFC2B2}
+.hero h1{font:400 clamp(3.2rem,7vw,6rem)/.95 var(--serif);margin:16px 0 22px;letter-spacing:-.01em}
+.hero p{font-size:1.15rem;color:#E9DCCB;max-width:36em;margin:0 0 30px}
+.acts{display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:0 24px;border-radius:8px;font:600 1rem var(--sans);text-decoration:none;border:2px solid transparent;cursor:pointer}
+.btn svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.btn.lime{background:var(--lime);color:var(--ink)}
+.btn.cream{background:#F7EBDE;color:var(--ink)}
+.btn.dark{background:var(--ink);color:#fff}
+.btn.ghost{border-color:var(--ink);color:var(--ink)}
+.btn:hover{filter:brightness(.95)}
+.btn.big{min-height:66px;padding:10px 26px 10px 22px;text-align:left}
+.btn.big span{display:flex;flex-direction:column;line-height:1.25}
+.btn.big small{font:500 11px/1.3 var(--mono);letter-spacing:.12em;text-transform:uppercase;opacity:.75;margin-bottom:3px}
+.btn.big b{font:600 1.08rem/1.25 var(--sans)}
+.panels{display:grid;gap:16px}
+.panel{display:block;text-decoration:none;color:inherit;border-radius:18px;padding:18px 20px 20px;border:1.5px solid}
+.panel.p1{border-color:var(--lime);background:rgba(220,255,0,.06)}
+.panel.p2{border-color:#F7EBDE;background:rgba(247,235,222,.06)}
+.panel:hover{background:rgba(255,255,255,.08)}
+.panel .ph{display:flex;align-items:center;gap:10px;justify-content:space-between;margin-bottom:12px}
+.panel .ph b{font:600 1.05rem var(--sans);color:#fff}
+.panel .tag{font:500 11px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;padding:6px 9px;border-radius:99px}
+.p1 .tag{background:var(--lime);color:var(--ink)}
+.p2 .tag{background:#F7EBDE;color:var(--ink)}
+.panel .go{font-size:.9rem;color:#CFC2B2;white-space:nowrap}
+.facts{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.fact{border:1px solid #3A352B;border-radius:12px;padding:14px 16px;background:rgba(0,0,0,.18)}
+.fact b{display:block;font:400 2.8rem/1 var(--serif);color:#fff}
+.fact span{color:#CFC2B2;font-size:.95rem}
+@media (max-width:900px){.hero .wrap{grid-template-columns:1fr;gap:34px;padding-top:44px;padding-bottom:48px}}
+/* sections */
+section.s{padding:72px 0 0}
+.s h2{font:400 clamp(2.3rem,4.4vw,3.5rem)/1.05 var(--serif);margin:10px 0 16px}
+.lead{font-size:1.12rem;color:var(--ink2);max-width:46em;margin:0}
+.apps{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:34px}
+.app{background:var(--bg2);border:1px solid var(--line);border-radius:22px;overflow:hidden;display:flex;flex-direction:column}
+.app .pic{aspect-ratio:16/9;background:var(--sand) center/cover no-repeat;border-bottom:1px solid var(--line)}
+.app .body{padding:26px 28px 30px;display:flex;flex-direction:column;gap:14px;flex:1}
+.app h3{font:400 2.4rem/1.05 var(--serif);margin:0}
+.app p{margin:0;color:var(--ink2)}
+.app ul{margin:0;padding-left:1.2em;color:var(--ink2)}
+.app ul li{margin:4px 0}
+.app .btn{align-self:flex-start;margin-top:auto}
+.app .meta{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:500 12px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;border:1px solid var(--line);border-radius:99px;padding:8px 12px;background:var(--bg3)}
+@media (max-width:900px){.apps{grid-template-columns:1fr}}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:34px;padding:0;list-style:none;counter-reset:s}
+.steps li{background:var(--bg3);border:1px solid var(--line);border-radius:18px;padding:22px 22px 24px;counter-increment:s}
+.steps li:before{content:"0" counter(s);display:block;font:500 12px var(--mono);letter-spacing:.16em;color:var(--olive);margin-bottom:12px}
+.steps b{display:block;font:400 1.6rem/1.1 var(--serif);margin-bottom:8px}
+.steps span{color:var(--ink2);font-size:.97rem}
+@media (max-width:1000px){.steps{grid-template-columns:1fr 1fr}}
+@media (max-width:560px){.steps{grid-template-columns:1fr}}
+.stds{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:28px}
+.std{border-top:2px solid var(--ink);padding-top:12px}
+.std .label{color:var(--mute)}
+.std b{display:block;font-weight:600;margin-top:6px;line-height:1.35}
+@media (max-width:900px){.stds{grid-template-columns:1fr 1fr}}
+.band{margin-top:72px;background:var(--bg3);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.band .wrap{padding-top:44px;padding-bottom:44px;display:flex;gap:28px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+.band h2{font:400 2.2rem/1.1 var(--serif);margin:0;max-width:22em}
+footer{padding:36px 0 50px;color:var(--mute);font-size:.92rem}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-between}
+@media (prefers-reduced-motion:no-preference){.btn{transition:filter .15s}}
+@font-face{font-family:'Plex Ar';font-weight:400;src:url(fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Plex Ar';font-weight:600;src:url(fonts/ibm-plex-sans-arabic-arabic-600-normal.woff2) format('woff2')}
+:root{color-scheme:light;--sans:Inter,'Plex Ar',system-ui,sans-serif}
+[lang=ar]{font-family:'Plex Ar',Inter,sans-serif;letter-spacing:0}
+.vid{position:relative;aspect-ratio:16/9;background:#000;border-bottom:1px solid var(--line)}.vid video,.vid img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.vid video{object-fit:contain}.play{position:absolute;inset:0;width:100%;border:0;background:rgba(22,20,12,.28);cursor:pointer;display:grid;place-items:center}
+.play span{display:flex;align-items:center;gap:10px;background:var(--lime);color:var(--ink);font:600 1rem var(--sans);border-radius:99px;padding:14px 22px}.play:hover{background:rgba(22,20,12,.4)}.play svg{width:20px;height:20px;fill:currentColor}
+.lang{display:flex;align-items:center;gap:8px;font-size:.95rem;color:var(--ink2);flex-wrap:wrap}.lang button{min-height:44px;padding:0 16px;border-radius:99px;border:1.5px solid var(--line);background:transparent;font:600 .95rem var(--sans);cursor:pointer;color:var(--ink)}.lang button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.lock{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+dialog{border:0;border-radius:22px;padding:0;width:min(460px,calc(100vw - 32px));background:var(--bg2);color:var(--ink);box-shadow:0 30px 80px rgba(0,0,0,.45)}dialog::backdrop{background:rgba(22,20,12,.72)}
+.gate{padding:28px 28px 26px;text-align:left}.gate .ico{width:52px;height:52px;border-radius:14px;background:var(--ink);color:var(--lime);display:grid;place-items:center;margin-bottom:16px}.gate .ico svg{width:26px;height:26px}
+.gate h2,.gate h1.h{font:400 2.1rem/1.08 var(--serif);margin:0 0 4px}.gate .ar{color:var(--ink2);margin:0 0 16px;font-size:1.02rem}
+.gate label{display:block;font-weight:600;margin-bottom:6px}.pw{display:flex;gap:8px}.pw input{flex:1;min-width:0;min-height:52px;border:2px solid var(--ink);border-radius:10px;padding:0 14px;font:400 1.1rem var(--sans);background:#fff;color:var(--ink)}
+.pw button{min-height:52px;border:2px solid var(--line);background:transparent;border-radius:10px;padding:0 14px;font:600 .95rem var(--sans);cursor:pointer;color:var(--ink)}
+.err{color:#A3190F;font-weight:600;margin:8px 0 0;min-height:1.5em;font-size:.97rem}.rem{display:flex!important;gap:10px;align-items:center;font-weight:400!important;margin:4px 0 16px!important;min-height:44px}.rem input{width:22px;height:22px;accent-color:var(--ink)}
+.gate .btn{width:100%;justify-content:center}.gate .hint{font-size:.95rem;color:var(--ink2);margin:16px 0 0;border-top:1px solid var(--line);padding-top:14px}.x{position:absolute;right:14px;top:14px;width:44px;height:44px;border-radius:50%;border:0;background:transparent;font-size:26px;line-height:1;cursor:pointer;color:var(--ink)}
+.full{min-height:78vh;background:var(--ink);display:grid;place-items:center;padding:40px 16px}.full .gate{background:var(--bg2);border-radius:22px;width:min(460px,100%)}.full.ok{color:#F7EBDE;text-align:center}.full.ok h2{font:400 clamp(2.2rem,6vw,3.4rem)/1.05 var(--serif);margin:0 0 12px}.full.ok p{max-width:36em;margin:0 auto 22px;color:#E9DCCB}
+[hidden]{display:none!important}
+.full{grid-template-columns:minmax(0,1fr)}.full .gate{justify-self:center;min-width:0}.full>*{justify-self:center;min-width:0}
+.play{place-items:end start;padding:16px}.rem span span{display:block}
+.first{margin:18px 0 0!important;font-size:1rem!important}.first a{color:#F7EBDE;text-underline-offset:4px;display:inline-block;padding:10px 0}
+
+.err{white-space:pre-line}
+.ask{display:block;margin-top:8px;font-weight:600;overflow-wrap:anywhere}.gate .btn[disabled]{opacity:.65}
+body.open .lock,body.open .needpw{display:none}
+.linkbtn{border:0;background:none;padding:8px 0;font:inherit;color:inherit;text-decoration:underline;cursor:pointer;min-height:44px}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+ <div class="brand"><a href="https://worldls.com.au/"><img src="../courses/img/wls.png" alt="World Learning Services"></a><a href="../"><b>Leadership Academy</b></a></div>
+</div></header>
+<main class="full"><div class="gate"><div class="ico"><svg class="lock" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div><h1 class="h" data-name>Leadership Academy</h1><p class="ar" lang="ar" dir="rtl" data-ar></p>
+<form data-f><label for="dpw">Password · <span lang="ar">كلمة المرور</span></label><div class="pw"><input id="dpw" type="password" autocomplete="current-password" autocapitalize="off" spellcheck="false" required><button type="button" data-show>Show</button></div>
+<p class="err" role="alert"></p><label class="rem"><input type="checkbox" id="drem" checked> <span>Remember me on this device <span lang="ar">تذكّرني على هذا الجهاز</span></span></label>
+<button class="btn dark" type="submit">Open the App · <span lang="ar">افتح التطبيق</span></button></form>
+<div class="hint"><b>Want access to the courses?</b> Please contact World Learning Services by email:<br><span lang="ar" dir="rtl" style="display:block;margin-top:6px"><b>هل ترغب في الوصول إلى الدورات؟</b> يُرجى التواصل معنا عبر البريد الإلكتروني:</span><a class="ask" href="mailto:apervaiz@worldls.com.au?subject=Request%20for%20access%3A%20Leadership%20Academy">apervaiz@worldls.com.au</a></div>
+<p style="margin:14px 0 0"><a href="../#apps">← Main page and overview videos</a></p></div></main>
+<script>{
+const $=(q,e=document)=>e.querySelector(q),$$=(q,e=document)=>[...e.querySelectorAll(q)],A=window.WLS_ACCESS;
+const NAMES={app:['Leadership Standards App','تطبيق معايير القيادة'],courses:['From Standards to Practice','من المعايير إلى الممارسة']};
+let target='/app/';
+function aim(url){target=url;const n=NAMES[url.startsWith('/courses/')?'courses':'app'];$$('[data-name]').forEach(e=>e.textContent=n[0]);$$('[data-ar]').forEach(e=>e.textContent=n[1])}
+$$('[data-show]').forEach(b=>b.onclick=()=>{const i=b.previousElementSibling,p=i.type==='password';i.type=p?'text':'password';b.textContent=p?'Hide':'Show'});
+$$('[data-f]').forEach(f=>f.onsubmit=async e=>{e.preventDefault();const i=$('.pw input',f),b=$('[type=submit]',f),r=$('.err',f);b.disabled=true;r.textContent='';
+ let ok=false,bad='That password is not right. Please try again.\nكلمة المرور غير صحيحة. حاول مرة أخرى.';
+ try{ok=await A.check(i.value,$('.rem input',f).checked)}catch(x){bad='This browser cannot check the password. Please update it or use another browser.'}
+ if(ok&&A.once)bad='This browser is blocking saved data, so the App cannot open. Please turn off private mode or allow cookies for this website.';
+ if(ok&&!A.once){location.href=target;return}
+ b.disabled=false;r.textContent=bad;i.focus();i.select()});
+let n='/app/';try{const u=new URL(new URLSearchParams(location.search).get('next')||'/app/',location.origin);if(u.origin===location.origin&&/^\/(app|courses)\//.test(u.pathname))n=u.pathname+u.search+u.hash}catch(e){}
+aim(n);if(A.ok(n.startsWith('/courses/')?'courses':'app'))location.replace(n);else $('#dpw').focus({preventScroll:true});
+}</script>
+</body>
+</html>

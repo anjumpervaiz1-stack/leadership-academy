@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script src="access.js"></script>
 <script>
 /* Old links (for example from Moodle: /?area=4.1&step=1 or /?sa=S1) open the Standards App, which now lives in /app/ */
 (function(){var q=location.search,h=location.hash;if(q||(h&&h.length>1))location.replace('app/'+q+h)})();
@@ -110,6 +111,32 @@ section.s{padding:72px 0 0}
 footer{padding:36px 0 50px;color:var(--mute);font-size:.92rem}
 footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-between}
 @media (prefers-reduced-motion:no-preference){.btn{transition:filter .15s}}
+@font-face{font-family:'Plex Ar';font-weight:400;src:url(fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Plex Ar';font-weight:600;src:url(fonts/ibm-plex-sans-arabic-arabic-600-normal.woff2) format('woff2')}
+:root{color-scheme:light;--sans:Inter,'Plex Ar',system-ui,sans-serif}
+[lang=ar]{font-family:'Plex Ar',Inter,sans-serif;letter-spacing:0}
+.vid{position:relative;aspect-ratio:16/9;background:#000;border-bottom:1px solid var(--line)}.vid video,.vid img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.vid video{object-fit:contain}.play{position:absolute;inset:0;width:100%;border:0;background:rgba(22,20,12,.28);cursor:pointer;display:grid;place-items:center}
+.play span{display:flex;align-items:center;gap:10px;background:var(--lime);color:var(--ink);font:600 1rem var(--sans);border-radius:99px;padding:14px 22px}.play:hover{background:rgba(22,20,12,.4)}.play svg{width:20px;height:20px;fill:currentColor}
+.lang{display:flex;align-items:center;gap:8px;font-size:.95rem;color:var(--ink2);flex-wrap:wrap}.lang button{min-height:44px;padding:0 16px;border-radius:99px;border:1.5px solid var(--line);background:transparent;font:600 .95rem var(--sans);cursor:pointer;color:var(--ink)}.lang button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.lock{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+dialog{border:0;border-radius:22px;padding:0;width:min(460px,calc(100vw - 32px));background:var(--bg2);color:var(--ink);box-shadow:0 30px 80px rgba(0,0,0,.45)}dialog::backdrop{background:rgba(22,20,12,.72)}
+.gate{padding:28px 28px 26px;text-align:left}.gate .ico{width:52px;height:52px;border-radius:14px;background:var(--ink);color:var(--lime);display:grid;place-items:center;margin-bottom:16px}.gate .ico svg{width:26px;height:26px}
+.gate h2{font:400 2.1rem/1.08 var(--serif);margin:0 0 4px}.gate .ar{color:var(--ink2);margin:0 0 16px;font-size:1.02rem}
+.gate label{display:block;font-weight:600;margin-bottom:6px}.pw{display:flex;gap:8px}.pw input{flex:1;min-width:0;min-height:52px;border:2px solid var(--ink);border-radius:10px;padding:0 14px;font:400 1.1rem var(--sans);background:#fff;color:var(--ink)}
+.pw button{min-height:52px;border:2px solid var(--line);background:transparent;border-radius:10px;padding:0 14px;font:600 .95rem var(--sans);cursor:pointer;color:var(--ink)}
+.err{color:#A3190F;font-weight:600;margin:8px 0 0;min-height:1.5em;font-size:.97rem}.rem{display:flex!important;gap:10px;align-items:center;font-weight:400!important;margin:4px 0 16px!important;min-height:44px}.rem input{width:22px;height:22px;accent-color:var(--ink)}
+.gate .btn{width:100%;justify-content:center}.gate .hint{font-size:.95rem;color:var(--ink2);margin:16px 0 0;border-top:1px solid var(--line);padding-top:14px}.x{position:absolute;right:14px;top:14px;width:44px;height:44px;border-radius:50%;border:0;background:transparent;font-size:26px;line-height:1;cursor:pointer;color:var(--ink)}
+.full{min-height:78vh;background:var(--ink);display:grid;place-items:center;padding:40px 16px}.full .gate{background:var(--bg2);border-radius:22px;width:min(460px,100%)}.full.ok{color:#F7EBDE;text-align:center}.full.ok h2{font:400 clamp(2.2rem,6vw,3.4rem)/1.05 var(--serif);margin:0 0 12px}.full.ok p{max-width:36em;margin:0 auto 22px;color:#E9DCCB}
+[hidden]{display:none!important}
+.full{grid-template-columns:minmax(0,1fr)}.full .gate{justify-self:center;min-width:0}.full>*{justify-self:center;min-width:0}
+.play{place-items:end start;padding:16px}.rem span span{display:block}
+.first{margin:18px 0 0!important;font-size:1rem!important}.first a{color:#F7EBDE;text-underline-offset:4px;display:inline-block;padding:10px 0}
+
+.err{white-space:pre-line}
+.ask{display:block;margin-top:8px;font-weight:600;overflow-wrap:anywhere}.gate .btn[disabled]{opacity:.65}
+body.open .lock,body.open .needpw{display:none}
+.linkbtn{border:0;background:none;padding:8px 0;font:inherit;color:inherit;text-decoration:underline;cursor:pointer;min-height:44px}
 </style>
 </head>
 <body>
@@ -126,17 +153,18 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-bet
   <h1 id="ht">Leadership Academy</h1>
   <p>Kuwait’s Ministry of Education has set out what strong school leadership looks like in its School Leadership Standards. The Leadership Academy helps principals and their leadership teams learn those standards, see them in real Kuwaiti schools, and put them into practice in their own school, with a Master Mentor at their side.</p>
   <div class="acts">
-   <a class="btn big lime" href="app/"><span><small>1 · Leadership Standards App</small><b>Learn the Leadership Standards</b></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a>
-   <a class="btn big cream" href="courses/"><span><small>2 · From Standards to Practice courses</small><b>Put the Standards into Practice</b></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a>
+   <a class="btn big lime" href="app/"><span><small>1 · Leadership Standards App</small><b>Learn the Leadership Standards</b></span><svg class="lock" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></a>
+   <a class="btn big cream" href="courses/"><span><small>2 · From Standards to Practice courses</small><b>Put the Standards into Practice</b></span><svg class="lock" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></a>
   </div>
+  <p class="first"><a href="#apps">New here? Watch the two overview videos first.<span class="needpw"> No password needed.</span></a></p>
  </div>
  <div class="panels">
   <a class="panel p1" href="app/" aria-label="Leadership Standards App: 5 School Leadership Standards, each at 4 levels. Open the app.">
-   <div class="ph"><span class="tag">App 1</span><b style="flex:1">Leadership Standards App</b><span class="go" aria-hidden="true">Learn ›</span></div>
+   <div class="ph"><span class="tag">App 1</span><b style="flex:1">Leadership Standards App</b><span class="go" aria-hidden="true">Learn<svg class="lock" style="margin-inline-start:6px;vertical-align:-3px;width:16px;height:16px" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span></div>
    <div class="facts" aria-hidden="true"><div class="fact"><b>5</b><span>School Leadership Standards</span></div><div class="fact"><b>4</b><span>levels: Novice, Developing, Proficient, Expert</span></div></div>
   </a>
   <a class="panel p2" href="courses/" aria-label="From Standards to Practice courses: 7 courses and 39 short modules. Open the courses.">
-   <div class="ph"><span class="tag">App 2</span><b style="flex:1">From Standards to Practice</b><span class="go" aria-hidden="true">Practise ›</span></div>
+   <div class="ph"><span class="tag">App 2</span><b style="flex:1">From Standards to Practice</b><span class="go" aria-hidden="true">Practise<svg class="lock" style="margin-inline-start:6px;vertical-align:-3px;width:16px;height:16px" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span></div>
    <div class="facts" aria-hidden="true"><div class="fact"><b>7</b><span>courses, from Foundations to Stay current</span></div><div class="fact"><b>39</b><span>short modules, each applied in your own school</span></div></div>
   </a>
  </div>
@@ -146,27 +174,30 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-bet
  <div class="label">One programme, two apps</div>
  <h2 id="at">Know the standards. Then lead with them.</h2>
  <p class="lead">Start with the Leadership Standards App to learn what each standard looks like at every level. Then work through From Standards to Practice to build the skills, one module at a time, and apply them in your school.</p>
+ <p class="lead needpw" style="margin-top:14px"><b>Anyone can watch the overview videos. You need a password to open the Apps.</b> For access, please email <a href="mailto:apervaiz@worldls.com.au?subject=Request%20for%20access%3A%20Leadership%20Academy">apervaiz@worldls.com.au</a>.</p>
  <div class="apps">
   <article class="app" aria-labelledby="a1">
-   <div class="pic" style="background-image:url('app/video/app_overview_poster.jpg')" role="img" aria-label="The Leadership Standards App"></div>
+   <div class="vid" data-v="1"><img src="app/video/app_overview_poster.jpg" alt=""><button class="play" type="button" aria-label="Watch the overview of the Leadership Standards App"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>Watch the overview · <i style="font-style:normal" data-len>2:34</i></span></button></div>
    <div class="body">
     <div class="label">App 1 · Learn the standards</div>
+    <div class="lang" role="group" aria-label="Video language">Video: <button type="button" data-l="en" data-n="1" data-t="2:34" aria-pressed="true">English</button><button type="button" data-l="ar" data-n="1" data-t="3:35" aria-pressed="false" lang="ar">العربية</button></div>
     <h3 id="a1">Leadership Standards App</h3>
     <p>Learn the five leadership standards one step at a time, through real stories from Kuwaiti schools. Practise spotting each level until it becomes second nature, then prove it in a short challenge.</p>
     <ul><li>The Level Finder: how to read any rubric</li><li>Practice for every area of every standard, with instant feedback</li><li>A self-assessment and your own leadership profile</li><li>In English and Arabic, with narration</li></ul>
     <div class="meta"><span class="chip">English · العربية</span><span class="chip">Phone and laptop</span></div>
-    <a class="btn dark" href="app/">Learn the Leadership Standards <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a>
+    <a class="btn dark" href="app/">Open the App <svg class="lock" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></a>
    </div>
   </article>
   <article class="app" aria-labelledby="a2">
-   <div class="pic" style="background-image:url('courses/media/From_Standards_to_Practice.jpg')" role="img" aria-label="From Standards to Practice"></div>
+   <div class="vid" data-v="2"><img src="courses/media/From_Standards_to_Practice.jpg" alt=""><button class="play" type="button" aria-label="Watch the overview of From Standards to Practice"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>Watch the overview · <i style="font-style:normal" data-len>6:15</i></span></button></div>
    <div class="body">
     <div class="label">App 2 · Put the standards into practice</div>
+    <div class="lang" role="group" aria-label="Video language">Video: <button type="button" data-l="en" data-n="2" data-t="6:15" aria-pressed="true">English</button><button type="button" data-l="ar" data-n="2" data-t="8:43" aria-pressed="false" lang="ar">العربية</button></div>
     <h3 id="a2">From Standards to Practice</h3>
     <p>All the courses of the School Leadership Programme in one place. Each module has short video lessons, quick checks, a form to fill in and print, and a task in your own school that your Master Mentor signs off.</p>
     <ul><li>Foundations, Standards 1 to 5, and Stay current</li><li>Video and text for every lesson, with progress on every module</li><li>Printable forms, filled in or blank</li><li>Works without internet once downloaded</li></ul>
     <div class="meta"><span class="chip">7 courses · 39 modules</span><span class="chip">Phone and laptop</span></div>
-    <a class="btn dark" href="courses/">Put the Standards into Practice <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a>
+    <a class="btn dark" href="courses/">Open the App <svg class="lock" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></a>
    </div>
   </article>
  </div>
@@ -198,8 +229,8 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-bet
 <div class="band"><div class="wrap">
  <h2>Choose where to start</h2>
  <div class="acts">
-  <a class="btn big dark" href="app/"><span><small>1 · Leadership Standards App</small><b>Learn the Leadership Standards</b></span></a>
-  <a class="btn big ghost" href="courses/"><span><small>2 · From Standards to Practice courses</small><b>Put the Standards into Practice</b></span></a>
+  <a class="btn big dark" href="app/"><span><small>1 · Leadership Standards App</small><b>Learn the Leadership Standards</b></span><svg class="lock" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></a>
+  <a class="btn big ghost" href="courses/"><span><small>2 · From Standards to Practice courses</small><b>Put the Standards into Practice</b></span><svg class="lock" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></a>
  </div>
 </div></div>
 </main>
@@ -207,6 +238,38 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-bet
 <footer><div class="wrap">
  <span>World Learning Services · in Kuwait with Averroes</span>
  <span>Built on the Ministry of Education’s School Leadership Standards, the Guidebook for Public Schools and the Job Description Cards</span>
+ <span>Access and questions: <a href="mailto:apervaiz@worldls.com.au?subject=Request%20for%20access%3A%20Leadership%20Academy">apervaiz@worldls.com.au</a></span>
+ <button class="linkbtn" type="button" id="lockbtn" hidden>Lock the Apps on this device</button>
 </div></footer>
+<dialog id="dlg" aria-label="Password"><button class="x" type="button" aria-label="Close">×</button><div class="gate"><div class="ico"><svg class="lock" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div><h2 data-name>Leadership Academy</h2><p class="ar" lang="ar" dir="rtl" data-ar></p>
+<form data-f><label for="gpw">Password · <span lang="ar">كلمة المرور</span></label><div class="pw"><input id="gpw" type="password" autocomplete="current-password" autocapitalize="off" spellcheck="false" required><button type="button" data-show>Show</button></div>
+<p class="err" role="alert"></p><label class="rem"><input type="checkbox" id="grem" checked> <span>Remember me on this device <span lang="ar">تذكّرني على هذا الجهاز</span></span></label>
+<button class="btn dark" type="submit">Open the App · <span lang="ar">افتح التطبيق</span></button></form>
+<div class="hint"><b>Want access to the courses?</b> Please contact World Learning Services by email:<br><span lang="ar" dir="rtl" style="display:block;margin-top:6px"><b>هل ترغب في الوصول إلى الدورات؟</b> يُرجى التواصل معنا عبر البريد الإلكتروني:</span><a class="ask" href="mailto:apervaiz@worldls.com.au?subject=Request%20for%20access%3A%20Leadership%20Academy">apervaiz@worldls.com.au</a></div></div></dialog>
+<script>{
+const $=(q,e=document)=>e.querySelector(q),$$=(q,e=document)=>[...e.querySelectorAll(q)],A=window.WLS_ACCESS;
+const NAMES={app:['Leadership Standards App','تطبيق معايير القيادة'],courses:['From Standards to Practice','من المعايير إلى الممارسة']};
+let target='/app/';
+function aim(url){target=url;const n=NAMES[url.startsWith('/courses/')?'courses':'app'];$$('[data-name]').forEach(e=>e.textContent=n[0]);$$('[data-ar]').forEach(e=>e.textContent=n[1])}
+$$('[data-show]').forEach(b=>b.onclick=()=>{const i=b.previousElementSibling,p=i.type==='password';i.type=p?'text':'password';b.textContent=p?'Hide':'Show'});
+$$('[data-f]').forEach(f=>f.onsubmit=async e=>{e.preventDefault();const i=$('.pw input',f),b=$('[type=submit]',f),r=$('.err',f);b.disabled=true;r.textContent='';
+ let ok=false,bad='That password is not right. Please try again.\nكلمة المرور غير صحيحة. حاول مرة أخرى.';
+ try{ok=await A.check(i.value,$('.rem input',f).checked)}catch(x){bad='This browser cannot check the password. Please update it or use another browser.'}
+ if(ok&&A.once)bad='This browser is blocking saved data, so the App cannot open. Please turn off private mode or allow cookies for this website.';
+ if(ok&&!A.once){location.href=target;return}
+ b.disabled=false;r.textContent=bad;i.focus();i.select()});
+const dlg=$('#dlg');
+function state(){const o=A.full();document.body.classList.toggle('open',o);$('#lockbtn').hidden=!o}
+$$('a[href="app/"],a[href="courses/"]').forEach(a=>a.addEventListener('click',e=>{if(A.full())return;e.preventDefault();$$('video').forEach(x=>x.pause());$('[data-f]').reset();$('.err').textContent='';aim('/'+a.getAttribute('href'));dlg.showModal();$('#gpw').focus()}));
+$('.x').onclick=()=>dlg.close();
+$('#lockbtn').onclick=()=>{A.forget();state();scrollTo(0,0)};
+addEventListener('pageshow',()=>{if(dlg.open)dlg.close();$('.gate [type=submit]').disabled=false;state()});state();
+const L={1:'en',2:'en'},SRC={'1en':'app/video/app_overview','1ar':'app/video/app_overview_ar','2en':'courses/media/From_Standards_to_Practice','2ar':'courses/media/ar/From_Standards_to_Practice'};
+const poster=n=>SRC[n+L[n]]+(n===1?'_poster':'')+'.jpg';
+function play(n){const b=$(`.vid[data-v="${n}"]`),u=SRC[n+L[n]];$$('video').forEach(x=>x.pause());b.innerHTML='';const v=document.createElement('video');v.controls=true;v.playsInline=true;v.src=u+'.mp4';v.poster=poster(n);
+ if(n===2){const t=document.createElement('track');t.kind='captions';t.srclang=L[n];t.label=L[n]==='ar'?'العربية':'English';t.src=u+'.vtt';v.append(t)}b.append(v);v.play().catch(()=>{})}
+document.addEventListener('click',e=>{const p=e.target.closest('.play');if(p)play(+p.parentElement.dataset.v)});
+$$('.lang button').forEach(b=>b.onclick=()=>{const n=+b.dataset.n;L[n]=b.dataset.l;$$('button',b.parentElement).forEach(x=>x.setAttribute('aria-pressed',x===b));const bx=$(`.vid[data-v="${n}"]`);if($('video',bx))play(n);else{$('img',bx).src=poster(n);$('[data-len]',bx).textContent=b.dataset.t}});
+}</script>
 </body>
 </html>
